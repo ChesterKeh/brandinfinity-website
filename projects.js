@@ -212,6 +212,14 @@ window.PARTNER_LINKS = {
     goatcounter  : your GoatCounter code (the "xxx" in xxx.goatcounter.com) for privacy-friendly visit stats.
 */
 window.SITE = {
+  /* EmailJS (free, 200 emails/month): sends the team a "new enquiry" email and the visitor a branded
+     confirmation. Fill these four in from your EmailJS dashboard (see emails/EMAIL-SETUP.md). */
+  emailjs: {
+    publicKey: "",          // Account → API keys → Public key
+    serviceId: "",          // Email Services → your Gmail service ID
+    notifyTemplate: "",     // template ID for emails/enquiry-notification.html (to the team)
+    confirmTemplate: ""     // template ID for emails/enquiry-confirmation.html (to the visitor)
+  },
   formEndpoint: "",
   goatcounter: ""
 };

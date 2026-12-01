@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light only">
+<title>New enquiry</title>
+<!--
+  EmailJS template: TEAM NOTIFICATION ("someone wrote in")
+  Subject:   New enquiry: {{name}}, {{company}}
+  To Email:  the team inbox (set in EmailJS)
+  From Name: Brand Infinity website
+  Reply To:  {{email}}
+-->
+</head>
+<body style="margin:0;padding:0;background:#fdf6f0;-webkit-text-size-adjust:100%;">
+<div style="display:none;max-height:0;overflow:hidden;opacity:0;">{{name}} from {{company}} sent an enquiry through brandinfinity.sg.</div>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#fdf6f0" style="background:#fdf6f0;">
+<tr><td align="center" style="padding:28px 12px;">
+<table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0" style="width:100%;max-width:600px;">
+
+  <!-- Header -->
+  <tr><td bgcolor="#0b0b0c" style="background:#0b0b0c;padding:22px 32px;">
+    <table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr>
+      <td style="padding-right:10px;vertical-align:middle;"><img src="https://chesterkeh.github.io/brandinfinity-website/assets/mark.png" width="28" height="27" alt="" style="display:block;border:0;"></td>
+      <td style="vertical-align:middle;font:600 17px/1 'Lexend',Arial,Helvetica,sans-serif;color:#ffffff;">Brand Infinity</td>
+    </tr></table>
+  </td></tr>
+  <tr><td height="4" bgcolor="#d3121a" style="height:4px;background:#d3121a;background-image:linear-gradient(120deg,#f26b1d 0%,#d3121a 70%);font-size:0;line-height:0;">&nbsp;</td></tr>
+
+  <!-- Title -->
+  <tr><td bgcolor="#ffffff" style="background:#ffffff;padding:34px 32px 8px;">
+    <p style="margin:0 0 10px;font:700 12px/1.4 Arial,Helvetica,sans-serif;letter-spacing:2px;text-transform:uppercase;color:#d3121a;">New enquiry · Website</p>
+    <h1 style="margin:0;font:800 34px/1.02 'Archivo Narrow','Arial Narrow',Arial,Helvetica,sans-serif;text-transform:uppercase;letter-spacing:-.5px;color:#161412;">{{name}} from {{company}} wrote in.</h1>
+    <p style="margin:14px 0 0;font:400 15px/1.6 Arial,Helvetica,sans-serif;color:#5b5550;">Received {{submitted_at}} (Singapore time). Hit reply to answer them directly.</p>
+  </td></tr>
+
+  <!-- Quick facts -->
+  <tr><td bgcolor="#ffffff" style="background:#ffffff;padding:20px 32px 8px;">
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border-top:1px solid #ece4da;border-bottom:1px solid #ece4da;">
+      <tr>
+        <td width="33%" valign="top" style="padding:14px 10px 14px 0;">
+          <p style="margin:0 0 4px;font:700 11px/1.3 Arial,Helvetica,sans-serif;letter-spacing:1.5px;text-transform:uppercase;color:#9a918a;">Budget</p>
+          <p style="margin:0;font:700 16px/1.3 Arial,Helvetica,sans-serif;color:#161412;">{{budget}}</p>
+        </td>
+        <td width="33%" valign="top" style="padding:14px 10px;border-left:1px solid #ece4da;">
+          <p style="margin:0 0 4px;font:700 11px/1.3 Arial,Helvetica,sans-serif;letter-spacing:1.5px;text-transform:uppercase;color:#9a918a;">Launch</p>
+          <p style="margin:0;font:700 16px/1.3 Arial,Helvetica,sans-serif;color:#161412;">{{launch}}</p>
+        </td>
+        <td width="34%" valign="top" style="padding:14px 0 14px 10px;border-left:1px solid #ece4da;">
+          <p style="margin:0 0 4px;font:700 11px/1.3 Arial,Helvetica,sans-serif;letter-spacing:1.5px;text-transform:uppercase;color:#9a918a;">Interested in</p>
+          <p style="margin:0;font:700 16px/1.3 Arial,Helvetica,sans-serif;color:#161412;">{{interest}}</p>
+        </td>
+      </tr>
+    </table>
+  </td></tr>
+
+  <!-- Contact -->
+  <tr><td bgcolor="#ffffff" style="background:#ffffff;padding:18px 32px 6px;">
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+      <tr><td width="120" style="padding:6px 0;font:700 11px/1.5 Arial,Helvetica,sans-serif;letter-spacing:1.5px;text-transform:uppercase;color:#9a918a;">Name</td>
+          <td style="padding:6px 0;font:400 15px/1.5 Arial,Helvetica,sans-serif;color:#161412;">{{name}}</td></tr>
+      <tr><td style="padding:6px 0;font:700 11px/1.5 Arial,Helvetica,sans-serif;letter-spacing:1.5px;text-transform:uppercase;color:#9a918a;">Email</td>
+          <td style="padding:6px 0;font:400 15px/1.5 Arial,Helvetica,sans-serif;"><a href="mailto:{{email}}" style="color:#d3121a;text-decoration:underline;">{{email}}</a></td></tr>
+      <tr><td style="padding:6px 0;font:700 11px/1.5 Arial,Helvetica,sans-serif;letter-spacing:1.5px;text-transform:uppercase;color:#9a918a;">Company</td>
+          <td style="padding:6px 0;font:400 15px/1.5 Arial,Helvetica,sans-serif;color:#161412;">{{company}}</td></tr>
+      <tr><td style="padding:6px 0;font:700 11px/1.5 Arial,Helvetica,sans-serif;letter-spacing:1.5px;text-transform:uppercase;color:#9a918a;">IP in mind</td>
+          <td style="padding:6px 0;font:400 15px/1.5 Arial,Helvetica,sans-serif;color:#161412;">{{ip}}</td></tr>
+    </table>
+  </td></tr>
+
+  <!-- Brief -->
+  <tr><td bgcolor="#ffffff" style="background:#ffffff;padding:16px 32px 8px;">
+    <p style="margin:0 0 8px;font:700 11px/1.5 Arial,Helvetica,sans-serif;letter-spacing:1.5px;text-transform:uppercase;color:#9a918a;">Brief</p>
+    <div style="border-left:3px solid #f26b1d;background:#fdf6f0;padding:16px 18px;font:400 15px/1.65 Arial,Helvetica,sans-serif;color:#161412;white-space:pre-line;">{{message}}</div>
+  </td></tr>
+
+  <!-- Reply button -->
+  <tr><td bgcolor="#ffffff" style="background:#ffffff;padding:24px 32px 34px;">
+    <table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr>
+      <td bgcolor="#d3121a" style="background:#d3121a;background-image:linear-gradient(120deg,#f26b1d 0%,#d3121a 70%);">
+        <a href="mailto:{{email}}?subject=Re%3A%20your%20enquiry%20to%20Brand%20Infinity" style="display:inline-block;padding:14px 24px;font:700 15px/1 Arial,Helvetica,sans-serif;color:#ffffff;text-decoration:none;">Reply to {{name}} &rarr;</a>
+      </td>
+    </tr></table>
+  </td></tr>
+
+  <!-- Footer -->
+  <tr><td bgcolor="#0b0b0c" style="background:#0b0b0c;padding:20px 32px;font:400 12px/1.6 Arial,Helvetica,sans-serif;color:#a8a29c;">
+    Sent from the contact form on brandinfinity.sg · Page language: {{page_lang}}<br>
+    The sender has been emailed a confirmation saying the team will reply within 3–5 working days.
+  </td></tr>
+
+</table>
+</td></tr>
+</table>
+</body>
+</html>

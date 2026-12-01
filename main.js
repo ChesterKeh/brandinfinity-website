@@ -304,9 +304,14 @@
     if (e.key === "ArrowLeft") go(-1);
   });
 
-  /* ---------- Contact form: sends to the inbox (Formspree) when set up, otherwise opens an email ---------- */
+  /* ---------- Contact form ----------
+     1. EmailJS (when set up in projects.js): team gets a "new enquiry" email, visitor gets a branded confirmation
+     2. Formspree (SITE.formEndpoint)
+     3. otherwise: opens the visitor's email app */
   const form = $("#form"), note = $("#formNote");
-  let noteKey = SITE.formEndpoint ? "" : "Opens your email app with the message ready.";
+  const EJ = SITE.emailjs || {};
+  const useEJ = !!(EJ.publicKey && EJ.serviceId && EJ.notifyTemplate);
+  let noteKey = useEJ || SITE.formEndpoint ? "" : "Opens your email app with the message ready.";
   const setNote = (k) => { noteKey = k; note.textContent = k ? T(k) : ""; };
   setNote(noteKey);
   form.addEventListener("submit", async (e) => {
@@ -324,6 +329,33 @@
       ["Interested in", d.getAll("interest").join(", ")]
     ].map(([k, v]) => `${k}: ${v || "Not specified"}`).join("\n");
     const subject = `Partnership enquiry: ${d.get("company") || d.get("name")}`;
+    if (d.get("website")) { form.reset(); return setNote("Thanks! The team will be in touch soon."); } // spam bot filled the hidden field
+    if (useEJ) {
+      const btn = $("button[type=submit]", form); btn.disabled = true; setNote("Sending…");
+      const LANG_NAMES = { en: "English", th: "Thai", zh: "Chinese", ko: "Korean", ja: "Japanese" };
+      const params = {
+        name: d.get("name").trim(), email: d.get("email").trim(), company: d.get("company").trim() || "Not specified",
+        budget: d.get("budget") || "Not specified", launch: d.get("timing") || "Not specified",
+        ip: d.get("ip").trim() || "Not specified", interest: d.getAll("interest").join(", ") || "Not specified",
+        message: d.get("message").trim(),
+        submitted_at: new Date().toLocaleString("en-SG", { timeZone: "Asia/Singapore", day: "numeric", month: "short", year: "numeric", hour: "numeric", minute: "2-digit" }),
+        page_lang: LANG_NAMES[I18N.lang] || "English"
+      };
+      const send = (template) => fetch("https://api.emailjs.com/api/v1.0/email/send", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ service_id: EJ.serviceId, template_id: template, user_id: EJ.publicKey, template_params: params })
+      }).then((r) => { if (!r.ok) throw new Error(r.status); });
+      try {
+        await send(EJ.notifyTemplate);                       // to the team
+        let confirmed = false;
+        if (EJ.confirmTemplate) { try { await send(EJ.confirmTemplate); confirmed = true; } catch (e2) {} }  // to the visitor
+        form.reset();
+        setNote(confirmed ? "Thanks! We've emailed you a confirmation. The team will be in touch within 3–5 working days." : "Thanks! The team will be in touch within 3–5 working days.");
+        if (window.goatcounter && window.goatcounter.count) window.goatcounter.count({ path: "enquiry-sent", title: "Enquiry sent", event: true });
+      } catch (err) { setNote("Something went wrong. Please email connect@brandinfinity.sg."); }
+      btn.disabled = false;
+      return;
+    }
     if (SITE.formEndpoint) {
       const btn = $("button[type=submit]", form); btn.disabled = true; setNote("Sending…");
       try {

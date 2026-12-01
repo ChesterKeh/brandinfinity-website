@@ -91,3 +91,7 @@ Browsers keep `styles.css` and the `.js` files for up to 10 minutes. When you ch
 ## Cinema look (preview)
 
 Add `?look=cinema` to the address (e.g. `https://chesterkeh.github.io/brandinfinity-website/?look=cinema`) to see the cinema / ticketing style: marquee bulbs, letter-board titles, admit-one ticket cards, a giant ticket for the launch band and a booking-ticket contact form. It lives in `cinema.css` and only applies with that link, so the normal address is unchanged. To make it the default, change the inline script in `index.html` so it always sets `data-look="cinema"`.
+
+## Enquiry emails
+
+`emails/` holds the two branded email templates (team notification + visitor confirmation) and `EMAIL-SETUP.md`, the 10-minute EmailJS set-up that makes the form send them. Until the four EmailJS values are filled in under `SITE.emailjs` in `projects.js`, the form opens the visitor's email app.
