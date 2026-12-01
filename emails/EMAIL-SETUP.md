@@ -17,7 +17,7 @@ Sign up at https://www.emailjs.com (free plan).
 
 ### 2. Connect the Gmail inbox
 **Email Services → Add New Service → Gmail → Connect Account**, then sign in with the inbox that should send and
-receive (for testing: blzits88@gmail.com; once live: the Brand Infinity mailbox). Allow it to send email. Click
+receive (for testing: your own Gmail; once live: the Brand Infinity mailbox). Allow it to send email. Click
 **Create Service** and copy the **Service ID** (looks like `service_xxxxxxx`).
 
 ### 3. Create the two templates
@@ -26,7 +26,7 @@ the **code / HTML editor**, delete the sample content, and paste the whole file.
 
 | Template | File to paste | Subject | To Email | From Name | Reply To |
 |---|---|---|---|---|---|
-| Team notification | `enquiry-notification.html` | `New enquiry: {{name}}, {{company}}` | the team inbox (for testing: blzits88@gmail.com) | `Brand Infinity website` | `{{email}}` |
+| Team notification | `enquiry-notification.html` | `New enquiry: {{name}}, {{company}}` | the team inbox (for testing: your own Gmail) | `Brand Infinity website` | `{{email}}` |
 | Visitor confirmation | `enquiry-confirmation.html` | `We've received your enquiry \| Brand Infinity` | `{{email}}` | `Brand Infinity` | the team inbox |
 
 Save each and copy its **Template ID** (looks like `template_xxxxxxx`).
@@ -50,7 +50,7 @@ Or just send the four values to Claude and they'll be added. They're designed to
 not secrets. Then bump the `?v=` number in `index.html` and publish.
 
 ### 6. Test
-Fill in the form on the live site using blzits88@gmail.com as the email. Within a few seconds both emails should arrive.
+Fill in the form on the live site using your own email address. Within a few seconds both emails should arrive.
 
 ## Good to know
 
