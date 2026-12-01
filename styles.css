@@ -1113,3 +1113,11 @@ html:not([data-theme="dark"]) .poster-bg img { opacity: .12 !important; filter: 
 
 /* Spam trap: hidden from people, bots fill it in */
 .form .hp { position: absolute !important; left: -9999px !important; width: 1px; height: 1px; overflow: hidden; }
+
+/* Round 21: review fixes
+   1. Big condensed headlines: the font's word space is very narrow (~0.13em), so with a colour change
+      between words ("COMING SOON TO", "IN POP") they read as one word. Open it up. */
+.hero-title, .sec-title, .scene-title, .poster-title, .cta-band-title, .case-title, .svc-row .t, .ticker-run span { word-spacing: .12em; }
+html[data-lang="zh"] .hero-title, html[data-lang="ja"] .hero-title { word-spacing: 0; }
+/* 2. Landing on "All projects" from a hero keyword: clear the fixed header with room to spare */
+#all { scroll-margin-top: 96px; }
