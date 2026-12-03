@@ -1146,3 +1146,29 @@ html[data-lang="zh"] .hero-title, html[data-lang="ja"] .hero-title { word-spacin
   .tile-cta:hover, .tile-cta:focus-visible { transform: none; }
   .tile-cta:hover::after, .tile-cta:focus-visible::after { transform: none; }
 }
+
+/* Round 23: "Start a project" buttons get the same clear hover as the next-project card
+   gradient → black with an orange ring, arrow slides forward, slight lift (readable on dark hero and cream page) */
+.btn-primary, .hdr-cta.btn-primary, .float-cta.btn-primary {
+  transition: background .3s ease, color .3s ease, box-shadow .3s ease, transform .3s cubic-bezier(.2,.7,.2,1) !important;
+}
+.btn-primary::after { display: inline-block; transition: transform .3s cubic-bezier(.2,.7,.2,1), color .3s; }
+.float-cta > span[aria-hidden] { display: inline-block; transition: transform .3s cubic-bezier(.2,.7,.2,1), color .3s; }
+.btn-primary:hover, .btn-primary:focus-visible,
+.hdr-cta.btn-primary:hover, .hdr-cta.btn-primary:focus-visible,
+.hdr.on-dark .hdr-cta.btn-primary:hover,
+html:not([data-theme="dark"]) .btn.btn-primary:hover, html:not([data-theme="dark"]) .hdr-cta.btn-primary:hover,
+html:not([data-theme="dark"]) .hdr.on-dark .hdr-cta.btn-primary:hover,
+.float-cta.btn-primary:hover, .float-cta.btn-primary:focus-visible {
+  background: #0b0b0c !important; color: #fff !important; transform: translateY(-2px) !important;
+  box-shadow: 0 0 0 2px var(--orange), 0 14px 28px -12px rgba(11,11,12,.6) !important;
+}
+.btn-primary:hover::after, .btn-primary:focus-visible::after { transform: translateX(5px); color: var(--orange); }
+.float-cta.btn-primary:hover > span[aria-hidden], .float-cta.btn-primary:focus-visible > span[aria-hidden] { transform: translateX(5px); color: var(--orange); }
+.btn-primary:active, .float-cta.btn-primary:active { transform: translateY(0) !important; }
+.btn-primary:focus-visible { outline: none; }
+/* Cinema look: the notched ticket shape clips the ring, so the dashed inner edge turns orange instead */
+html[data-look="cinema"] .btn-primary:hover, html[data-look="cinema"] .btn-primary:focus-visible { outline-color: var(--orange) !important; outline-style: dashed !important; }
+@media (prefers-reduced-motion: reduce) {
+  .btn-primary:hover, .float-cta.btn-primary:hover { transform: none !important; }
+}
