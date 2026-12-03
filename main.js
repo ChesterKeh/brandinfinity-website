@@ -13,6 +13,64 @@
   const T = (en) => I18N.t(en, en);
   const SITE = window.SITE || {};
 
+  /* ---------- Content from projects.js (SITE_DATA): what the /admin editor manages ---------- */
+  const D = window.SITE_DATA || {};
+  const DEFAULT_ORDER = ["hero", "ip-strip", "work", "products", "about", "services", "partners", "quotes", "launch", "contact"];
+  (() => {
+    const main = $("main");
+    // Section order + visibility (hero always first)
+    if (Array.isArray(D.sections) && D.sections.length) {
+      const order = D.sections.map((x) => x.id).filter((id) => id !== "hero" && document.getElementById(id));
+      order.forEach((id) => main.appendChild(document.getElementById(id)));
+      const now = ["hero", ...order];
+      if (now.join() !== DEFAULT_ORDER.filter((id) => document.getElementById(id) && (id === "hero" || order.includes(id))).join()) document.documentElement.dataset.order = "custom";
+      D.sections.forEach((x) => {
+        const el = document.getElementById(x.id); if (!el || x.id === "hero") return;
+        if (x.visible === false) {
+          el.hidden = true; el.dataset.hiddenByEditor = "1";
+          $$(`a[href="#${x.id}"]`).forEach((a) => { if (a.closest("#nav, .ftr")) (a.closest("li") || a).hidden = true; });
+        }
+      });
+    }
+    // Hero media (one per keyword)
+    if (Array.isArray(D.hero) && D.hero.length) {
+      $("#heroBg").innerHTML = D.hero.map((m, k) => m.type === "video"
+        ? `<video class="hero-media${k === 0 ? " is-on" : ""}" data-key="${esc(m.key)}" src="${esc(m.src)}"${m.poster ? ` poster="${esc(m.poster)}"` : ""} muted playsinline preload="${k === 0 ? "auto" : "none"}"${k === 0 ? " autoplay" : ""}></video>`
+        : `<img class="hero-media${k === 0 ? " is-on" : ""}" data-key="${esc(m.key)}" src="${esc(m.src)}" alt="">`).join("");
+      const first = D.hero[0]; if (first && $("#heroNow")) $("#heroNow").textContent = first.caption || "";
+    }
+    // IP strip names
+    if (Array.isArray(D.ticker) && D.ticker.length) {
+      const ring = '<i aria-hidden="true"><svg class="ring" aria-hidden="true"><use href="#rings"/></svg></i>';
+      const run = $(".ticker-run"); if (run) run.innerHTML = D.ticker.map((n) => `<span>${esc(n)}</span>${ring}`).join("");
+    }
+    // "Trusted by the studios" logos
+    if (Array.isArray(D.trusted)) {
+      const ul = $(".trusted ul");
+      if (ul) ul.innerHTML = D.trusted.map((t) => {
+        const img = `<img src="${esc(t.img)}" alt="${esc(t.name)}">`;
+        return `<li>${t.url ? `<a href="${esc(t.url)}" target="_blank" rel="noopener" aria-label="${esc(t.name)} website (opens in a new tab)">${img}</a>` : img}</li>`;
+      }).join("");
+      if (ul) ul.closest(".trusted").hidden = !D.trusted.length;
+    }
+    // Services panel pictures + case links
+    (D.services || []).forEach((sv, k) => {
+      const img = $(`[data-bind-svx="${k}"]`); if (!img) return;
+      if (sv.img) img.src = sv.img;
+      if (sv.position) img.style.objectPosition = sv.position;
+      const a = img.closest(".svx-p").querySelector(".svx-ex");
+      const proj = (D.projects || []).find((p) => slug(p) === sv.project);
+      if (a) { a.hidden = !proj; if (proj) { a.href = "#project/" + sv.project; $("strong", a).textContent = (sv.linkLabel || `${proj.brand} × ${proj.ip}`) + " →"; } }
+    });
+    // Background pictures
+    Object.entries(D.backgrounds || {}).forEach(([k, v]) => $$(`[data-bind-img="${k}"]`).forEach((im) => { if (v) im.src = v; }));
+    // Contact details
+    const C = D.contact || {};
+    if (C.email) $$('[data-bind="email"]').forEach((a) => { a.href = "mailto:" + C.email; a.textContent = C.email; });
+    if (C.linkedin) $$('[data-bind="linkedin"]').forEach((a) => { a.href = C.linkedin; });
+    if (Array.isArray(C.address)) $$('[data-bind="address"]').forEach((el) => { el.innerHTML = C.address.map(esc).join("<br>"); });
+  })();
+
   /* ---------- Media frames: fill the frame when the image is close to its shape ---------- */
   const fitFrame = (img) => {
     const f = img.closest(".frame"); if (!f || !img.naturalWidth || f.dataset.fit) return;
@@ -35,7 +93,7 @@
   $$("a", nav).forEach((a) => a.addEventListener("click", () => { nav.classList.remove("open"); menuBtn.setAttribute("aria-expanded", false); menuBtn.textContent = "Menu"; onScroll(); }));
 
   /* ---------- Hero montage: cycles Film → Licensing → Gaming → Streaming ---------- */
-  const NOW = { film: "Roborock × The Garfield Movie", licensing: "Heinemann × Monopoly", gaming: "ZOTAC GAMING × Spider-Verse", streaming: "realme × Spider-Man: Far From Home" };
+  const NOW = Object.fromEntries((D.hero || []).map((m) => [m.key, m.caption || ""]));
   const media = $$(".hero-media"), kws = $$(".kw");
   const keys = media.map((m) => m.dataset.key);
   let hk = 0, heroTimer, held = false;
@@ -170,13 +228,7 @@
   }).join("");
 
   /* ---------- 03 Partners, grouped ---------- */
-  const G = window.PARTNER_GROUPS || [];
-  const LINKS = window.PARTNER_LINKS || {};
-  // Hero studio tiles link out too
-  $$(".trusted li").forEach((li) => {
-    const img = $("img", li); const n = (img.getAttribute("src").match(/logos\/(.+)\.png$/) || [])[1];
-    if (n && LINKS[n] && !$("a", li)) li.innerHTML = `<a href="${esc(LINKS[n])}" target="_blank" rel="noopener" aria-label="${esc(img.alt)} website (opens in a new tab)">${li.innerHTML}</a>`;
-  });
+  const G = D.partnerGroups || [];
   // Balance logo sizes: wide logos get shorter, tall logos taller, so each carries similar visual weight
   const sizeLogo = (img) => {
     if (!img.naturalWidth) return;
@@ -188,13 +240,12 @@
   document.addEventListener("load", (e) => { if (e.target.closest && e.target.closest(".plogos")) sizeLogo(e.target); }, true);
   const sizeAll = () => $$(".plogos img").forEach(sizeLogo);
   addEventListener("load", sizeAll); sizeAll();
-  $("#partnerGroups").innerHTML = G.map((g) => `
+  $("#partnerGroups").innerHTML = G.filter((g) => (g.logos || []).length).map((g) => `
     <div class="pgroup">
       <h3 data-i18n="${esc(g.name)}">${esc(g.name)}</h3>
-      <ul class="plogos">${g.logos.map((n) => {
-        const img = `<img src="assets/logos/${n}.png" alt="${esc(n.replace(/-/g, " "))}">`;
-        const url = LINKS[n];
-        return `<li>${url ? `<a href="${esc(url)}" target="_blank" rel="noopener" aria-label="${esc(n.replace(/-/g, " "))} website (opens in a new tab)">${img}</a>` : img}</li>`;
+      <ul class="plogos">${g.logos.map((l) => {
+        const img = `<img src="${esc(l.img)}" alt="${esc(l.name)}">`;
+        return `<li>${l.url ? `<a href="${esc(l.url)}" target="_blank" rel="noopener" aria-label="${esc(l.name)} website (opens in a new tab)">${img}</a>` : img}</li>`;
       }).join("")}</ul>
     </div>`).join("");
 
@@ -412,7 +463,7 @@
   });
 
   /* ---------- Visit stats (GoatCounter), only when a code is set in projects.js ---------- */
-  if (SITE.goatcounter && /^[a-z0-9-]+$/i.test(SITE.goatcounter)) {
+  if (SITE.goatcounter && /^[a-z0-9-]+$/i.test(SITE.goatcounter) && document.documentElement.dataset.preview !== "draft") {
     const gc = document.createElement("script");
     gc.async = true; gc.src = "https://gc.zgo.at/count.js";
     gc.dataset.goatcounter = `https://${SITE.goatcounter}.goatcounter.com/count`;

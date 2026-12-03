@@ -15,6 +15,7 @@
   Live view without any account: add ?track=debug to the address.
 */
 (() => {
+  if (document.documentElement.dataset.preview === "draft") return;   // editor previews don't count as visits
   const SITE = window.SITE || {};
   const $ = (s, el = document) => el.querySelector(s);
   const $$ = (s, el = document) => [...el.querySelectorAll(s)];

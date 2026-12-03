@@ -1172,3 +1172,20 @@ html[data-look="cinema"] .btn-primary:hover, html[data-look="cinema"] .btn-prima
 @media (prefers-reduced-motion: reduce) {
   .btn-primary:hover, .float-cta.btn-primary:hover { transform: none !important; }
 }
+
+/* Round 25: sections can be reordered in /admin. When the order differs from the designed one,
+   use simple rules that space any combination evenly. */
+html[data-order="custom"] main > section { margin-top: 0 !important; }
+html[data-order="custom"] main > section.sec { padding-top: var(--sec) !important; padding-bottom: 0 !important; }
+html[data-order="custom"] main > section.scene,
+html[data-order="custom"] main > section.cta-band { margin-top: var(--sec) !important; }
+html[data-order="custom"] main > section.ticker { margin-top: 0 !important; }
+html[data-order="custom"] main > #hero + section.scene,
+html[data-order="custom"] main > #hero + section.cta-band,
+html[data-order="custom"] main > section.ticker + section.scene,
+html[data-order="custom"] main > section.ticker + section.cta-band { margin-top: 0 !important; }
+html[data-order="custom"] main > section:not(.ticker):last-child { padding-bottom: var(--sec) !important; }
+html[data-order="custom"] main > section.scene + section.sec,
+html[data-order="custom"] main > section.cta-band + section.sec { margin-top: 0 !important; }
+
+.hdr-nav a { white-space: nowrap; }

@@ -24,8 +24,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,300..900&family=Lexend:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=24">
-  <link rel="stylesheet" href="cinema.css?v=24">
+  <link rel="stylesheet" href="styles.css?v=25">
+  <link rel="stylesheet" href="cinema.css?v=25">
   <script>try{var lk=new URLSearchParams(location.search).get("look");if(lk==="cinema")document.documentElement.dataset.look="cinema"}catch(e){}</script>
 </head>
 <body>
@@ -89,7 +89,7 @@
   </section>
 
   <!-- IP TICKER -->
-  <section class="ticker" aria-label="Entertainment IPs we've brought brands into">
+  <section class="ticker" id="ip-strip" aria-label="Entertainment IPs we've brought brands into">
     <p class="mono ticker-label" data-i18n="ticker">IPs we've brought brands into</p>
     <div class="ticker-track"><div class="ticker-run"><span>Garfield</span><i aria-hidden="true"><svg class="ring" aria-hidden="true"><use href="#rings"/></svg></i><span>Spider-Man</span><i aria-hidden="true"><svg class="ring" aria-hidden="true"><use href="#rings"/></svg></i><span>Transformers</span><i aria-hidden="true"><svg class="ring" aria-hidden="true"><use href="#rings"/></svg></i><span>Monopoly</span><i aria-hidden="true"><svg class="ring" aria-hidden="true"><use href="#rings"/></svg></i><span>Venom</span><i aria-hidden="true"><svg class="ring" aria-hidden="true"><use href="#rings"/></svg></i><span>Cinderella</span><i aria-hidden="true"><svg class="ring" aria-hidden="true"><use href="#rings"/></svg></i><span>Bullet Train</span><i aria-hidden="true"><svg class="ring" aria-hidden="true"><use href="#rings"/></svg></i><span>DC Super-Pets</span><i aria-hidden="true"><svg class="ring" aria-hidden="true"><use href="#rings"/></svg></i><span>Mobile Legends</span><i aria-hidden="true"><svg class="ring" aria-hidden="true"><use href="#rings"/></svg></i><span>Madame Web</span><i aria-hidden="true"><svg class="ring" aria-hidden="true"><use href="#rings"/></svg></i><span>Spider-Verse</span><i aria-hidden="true"><svg class="ring" aria-hidden="true"><use href="#rings"/></svg></i></div></div></div>
   </section>
@@ -154,19 +154,19 @@
 
   <!-- WHY US: widescreen banner, breaks up the showcase -->
   <section class="scene grain" id="about">
-    <div class="scene-bg" aria-hidden="true"><img src="assets/work/5hour-spiderverse.webp" alt=""></div>
+    <div class="scene-bg" aria-hidden="true"><img data-bind-img="whyBg" src="assets/work/5hour-spiderverse.webp" alt=""></div>
     <div class="scene-shade" aria-hidden="true"></div>
     <div class="wrap scene-inner">
       <p class="mono sec-kicker" data-i18n="why.k">Why work with us</p>
       <h2 class="scene-title"><span class="t1" data-i18n="why.t1">We specialise in</span> <span data-i18n="why.t2">pop culture.</span></h2>
       <div class="scene-cols">
-        <p>With deep experience across entertainment, brand marketing and agency leadership, our team forges partnerships across film, gaming, streaming and licensing.</p>
-        <p>Over the past 15 years, we've built regional and global collaborations that connect the world's leading IPs with brands across the region and beyond, delivering measurable value and ROI for all parties.</p>
-        <p>Culturally diverse and based across Southeast Asia, our team bridges global storytelling with local insight, so every partnership resonates with real audiences and drives talkability.</p>
+        <p data-i18n="why.p1">With deep experience across entertainment, brand marketing and agency leadership, our team forges partnerships across film, gaming, streaming and licensing.</p>
+        <p data-i18n="why.p2">Over the past 15 years, we've built regional and global collaborations that connect the world's leading IPs with brands across the region and beyond, delivering measurable value and ROI for all parties.</p>
+        <p data-i18n="why.p3">Culturally diverse and based across Southeast Asia, our team bridges global storytelling with local insight, so every partnership resonates with real audiences and drives talkability.</p>
       </div>
       <dl class="credits">
         <div><dt class="mono" data-i18n="why.exp">Experience</dt><dd data-i18n="why.expv">15+ years</dd></div>
-        <div><dt class="mono" data-i18n="why.partners">Brand partners</dt><dd>40+</dd></div>
+        <div><dt class="mono" data-i18n="why.partners">Brand partners</dt><dd data-i18n="why.partnersv">40+</dd></div>
         <div><dt class="mono" data-i18n="why.genres">Genres</dt><dd data-i18n="why.genresv">Film · Gaming · Streaming</dd></div>
         <div><dt class="mono" data-i18n="why.region">Reach</dt><dd data-i18n="why.regionv">Regional &amp; global</dd></div>
       </dl>
@@ -183,7 +183,7 @@
       </header>
       <div class="svx" id="svx" aria-label="Services">
         <article class="svx-p is-on" data-k="0">
-          <img class="svx-img" src="assets/work/realme-spiderman.webp" alt="" loading="lazy" style="object-position:35% 50%">
+          <img data-bind-svx="0" class="svx-img" src="assets/work/realme-spiderman.webp" alt="" loading="lazy" style="object-position:35% 50%">
           <button class="svx-tab" type="button" aria-expanded="true" aria-controls="svx-0">
             <span class="mono svx-n">01</span><span class="svx-t" data-i18n="svc.0">Access to global IP</span>
           </button>
@@ -196,7 +196,7 @@
           <span class="svx-bar" aria-hidden="true"></span>
         </article>
         <article class="svx-p" data-k="1">
-          <img class="svx-img" src="assets/work/onitsuka-cinderella.webp" alt="" loading="lazy" style="object-position:50% 30%">
+          <img data-bind-svx="1" class="svx-img" src="assets/work/onitsuka-cinderella.webp" alt="" loading="lazy" style="object-position:50% 30%">
           <button class="svx-tab" type="button" aria-expanded="false" aria-controls="svx-1">
             <span class="mono svx-n">02</span><span class="svx-t" data-i18n="svc.1">Brand consultation</span>
           </button>
@@ -209,7 +209,7 @@
           <span class="svx-bar" aria-hidden="true"></span>
         </article>
         <article class="svx-p" data-k="2">
-          <img class="svx-img" src="assets/work/heinemann-monopoly.webp" alt="" loading="lazy" style="object-position:60% 50%">
+          <img data-bind-svx="2" class="svx-img" src="assets/work/heinemann-monopoly.webp" alt="" loading="lazy" style="object-position:60% 50%">
           <button class="svx-tab" type="button" aria-expanded="false" aria-controls="svx-2">
             <span class="mono svx-n">03</span><span class="svx-t" data-i18n="svc.2">Licensing &amp; negotiation</span>
           </button>
@@ -222,7 +222,7 @@
           <span class="svx-bar" aria-hidden="true"></span>
         </article>
         <article class="svx-p" data-k="3">
-          <img class="svx-img" src="assets/work/tictac-mlbb-2.webp" alt="" loading="lazy" style="object-position:50% 40%">
+          <img data-bind-svx="3" class="svx-img" src="assets/work/tictac-mlbb-2.webp" alt="" loading="lazy" style="object-position:50% 40%">
           <button class="svx-tab" type="button" aria-expanded="false" aria-controls="svx-3">
             <span class="mono svx-n">04</span><span class="svx-t" data-i18n="svc.3">Campaigns &amp; activation</span>
           </button>
@@ -271,7 +271,7 @@
   </section>
 
   <!-- LAUNCH BAND: leads straight into the contact form -->
-  <section class="cta-band grain">
+  <section class="cta-band grain" id="launch">
     <svg class="cta-rings" aria-hidden="true"><use href="#rings"/></svg>
     <div class="wrap cta-band-grid">
       <p class="mono sec-kicker" data-i18n="band.k">Elevate your brand</p>
@@ -279,7 +279,7 @@
       <div class="cta-band-side">
         <p data-i18n="band.p">Tell us about your brand and timing. We'll come back with the IPs, partnership model and activation ideas that fit.</p>
         <div class="cta-band-btns">
-          <a class="btn btn-ghost-light" href="https://www.linkedin.com/company/brand-infinity/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="currentColor"><path d="M20.45 20.45h-3.56v-5.57c0-1.33-.02-3.04-1.85-3.04-1.86 0-2.14 1.45-2.14 2.94v5.67H9.34V9h3.42v1.56h.05c.48-.9 1.64-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.46v6.28zM5.34 7.43a2.06 2.06 0 1 1 0-4.13 2.06 2.06 0 0 1 0 4.13zM7.12 20.45H3.56V9h3.56v11.45zM22.22 0H1.77C.79 0 0 .77 0 1.73v20.54C0 23.23.79 24 1.77 24h20.45c.98 0 1.78-.77 1.78-1.73V1.73C24 .77 23.2 0 22.22 0z"/></svg> <span data-i18n="cta.follow">Follow on LinkedIn</span></a>
+          <a class="btn btn-ghost-light" data-bind="linkedin" href="https://www.linkedin.com/company/brand-infinity/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="currentColor"><path d="M20.45 20.45h-3.56v-5.57c0-1.33-.02-3.04-1.85-3.04-1.86 0-2.14 1.45-2.14 2.94v5.67H9.34V9h3.42v1.56h.05c.48-.9 1.64-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.46v6.28zM5.34 7.43a2.06 2.06 0 1 1 0-4.13 2.06 2.06 0 0 1 0 4.13zM7.12 20.45H3.56V9h3.56v11.45zM22.22 0H1.77C.79 0 0 .77 0 1.73v20.54C0 23.23.79 24 1.77 24h20.45c.98 0 1.78-.77 1.78-1.73V1.73C24 .77 23.2 0 22.22 0z"/></svg> <span data-i18n="cta.follow">Follow on LinkedIn</span></a>
         </div>
       </div>
     </div>
@@ -295,7 +295,7 @@
 
   <!-- 06 CONTACT: coming soon -->
   <section class="sec contact dark grain poster" id="contact">
-    <div class="poster-bg" aria-hidden="true"><img src="assets/work/lenovo-madameweb.webp" alt=""></div>
+    <div class="poster-bg" aria-hidden="true"><img data-bind-img="contactBg" src="assets/work/lenovo-madameweb.webp" alt=""></div>
     <div class="wrap">
       <header class="sec-head">
         <p class="mono sec-kicker" data-i18n="contact.k">Looking to get your brand noticed?</p>
@@ -304,10 +304,10 @@
       <div class="contact-cols">
         <div class="contact-info">
           <p class="contact-lead" data-i18n="contact.lead">Connect with the team to discuss how we can integrate your brand story within entertainment.</p>
-          <div class="mail-row"><a class="big-mail" href="mailto:connect@brandinfinity.sg">connect@brandinfinity.sg</a><button type="button" class="copy-mail" id="copyMail" data-i18n="Copy">Copy</button></div>
+          <div class="mail-row"><a class="big-mail" data-bind="email" href="mailto:connect@brandinfinity.sg">connect@brandinfinity.sg</a><button type="button" class="copy-mail" id="copyMail" data-i18n="Copy">Copy</button></div>
           <div class="contact-meta">
-            <p class="mono"><span class="k" data-i18n="f.address">Address</span>Brand Infinity Pte Ltd<br>68 Circular Road #02-01<br>049422, Singapore</p>
-            <p class="mono"><span class="k" data-i18n="f.follow">Follow</span><a class="li-link" href="https://www.linkedin.com/company/brand-infinity/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="currentColor"><path d="M20.45 20.45h-3.56v-5.57c0-1.33-.02-3.04-1.85-3.04-1.86 0-2.14 1.45-2.14 2.94v5.67H9.34V9h3.42v1.56h.05c.48-.9 1.64-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.46v6.28zM5.34 7.43a2.06 2.06 0 1 1 0-4.13 2.06 2.06 0 0 1 0 4.13zM7.12 20.45H3.56V9h3.56v11.45zM22.22 0H1.77C.79 0 0 .77 0 1.73v20.54C0 23.23.79 24 1.77 24h20.45c.98 0 1.78-.77 1.78-1.73V1.73C24 .77 23.2 0 22.22 0z"/></svg> LinkedIn</a></p>
+            <p class="mono"><span class="k" data-i18n="f.address">Address</span><span data-bind="address">Brand Infinity Pte Ltd<br>68 Circular Road #02-01<br>049422, Singapore</span></p>
+            <p class="mono"><span class="k" data-i18n="f.follow">Follow</span><a class="li-link" data-bind="linkedin" href="https://www.linkedin.com/company/brand-infinity/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="currentColor"><path d="M20.45 20.45h-3.56v-5.57c0-1.33-.02-3.04-1.85-3.04-1.86 0-2.14 1.45-2.14 2.94v5.67H9.34V9h3.42v1.56h.05c.48-.9 1.64-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.46v6.28zM5.34 7.43a2.06 2.06 0 1 1 0-4.13 2.06 2.06 0 0 1 0 4.13zM7.12 20.45H3.56V9h3.56v11.45zM22.22 0H1.77C.79 0 0 .77 0 1.73v20.54C0 23.23.79 24 1.77 24h20.45c.98 0 1.78-.77 1.78-1.73V1.73C24 .77 23.2 0 22.22 0z"/></svg> LinkedIn</a></p>
             <p class="mono"><span class="k" data-i18n="f.deck">Credentials</span><a class="deck-link" href="assets/brand-infinity-credentials.pdf" download><span data-i18n="cta.deck">Download our credentials (PDF)</span> ↓</a></p>
           </div>
         </div>
@@ -347,17 +347,17 @@
     <div class="ftr-cols">
       <div class="ftr-brand">
         <a class="ftr-logo" href="#top"><img src="assets/mark.png" alt="" width="34" height="33"><span>Brand Infinity<small class="mono">Elevate your brand</small></span></a>
-        <p>Connecting brands with the world's leading storytellers across film, licensing, gaming and streaming.</p>
+        <p data-i18n="f.blurb">Connecting brands with the world's leading storytellers across film, licensing, gaming and streaming.</p>
       </div>
       <div>
         <p class="mono k">Address</p>
-        <p>Brand Infinity Pte Ltd<br>68 Circular Road #02-01<br>049422, Singapore</p>
+        <p data-bind="address">Brand Infinity Pte Ltd<br>68 Circular Road #02-01<br>049422, Singapore</p>
       </div>
       <div>
         <p class="mono k">Contact</p>
-        <p><a href="mailto:connect@brandinfinity.sg">connect@brandinfinity.sg</a></p>
+        <p><a data-bind="email" href="mailto:connect@brandinfinity.sg">connect@brandinfinity.sg</a></p>
         <p class="mono k" data-i18n="f.follow">Follow</p>
-        <p><a class="li-link" href="https://www.linkedin.com/company/brand-infinity/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="currentColor"><path d="M20.45 20.45h-3.56v-5.57c0-1.33-.02-3.04-1.85-3.04-1.86 0-2.14 1.45-2.14 2.94v5.67H9.34V9h3.42v1.56h.05c.48-.9 1.64-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.46v6.28zM5.34 7.43a2.06 2.06 0 1 1 0-4.13 2.06 2.06 0 0 1 0 4.13zM7.12 20.45H3.56V9h3.56v11.45zM22.22 0H1.77C.79 0 0 .77 0 1.73v20.54C0 23.23.79 24 1.77 24h20.45c.98 0 1.78-.77 1.78-1.73V1.73C24 .77 23.2 0 22.22 0z"/></svg> LinkedIn</a></p>
+        <p><a class="li-link" data-bind="linkedin" href="https://www.linkedin.com/company/brand-infinity/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="currentColor"><path d="M20.45 20.45h-3.56v-5.57c0-1.33-.02-3.04-1.85-3.04-1.86 0-2.14 1.45-2.14 2.94v5.67H9.34V9h3.42v1.56h.05c.48-.9 1.64-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.46v6.28zM5.34 7.43a2.06 2.06 0 1 1 0-4.13 2.06 2.06 0 0 1 0 4.13zM7.12 20.45H3.56V9h3.56v11.45zM22.22 0H1.77C.79 0 0 .77 0 1.73v20.54C0 23.23.79 24 1.77 24h20.45c.98 0 1.78-.77 1.78-1.73V1.73C24 .77 23.2 0 22.22 0z"/></svg> LinkedIn</a></p>
       </div>
       <nav aria-label="Footer">
         <p class="mono k">Explore</p>
@@ -398,9 +398,9 @@
   <div class="reel-dots" id="reelDots"></div>
 </div>
 
-<script src="projects.js?v=24"></script>
-<script src="i18n.js?v=24"></script>
-<script src="main.js?v=24"></script>
-<script src="analytics.js?v=24"></script>
+<script src="projects.js?v=25"></script>
+<script src="i18n.js?v=25"></script>
+<script src="main.js?v=25"></script>
+<script src="analytics.js?v=25"></script>
 </body>
 </html>

@@ -99,3 +99,7 @@ Add `?look=cinema` to the address (e.g. `https://chesterkeh.github.io/brandinfin
 ## Analytics
 
 `analytics.js` tracks time per section, clicks and scroll depth (no personal data). See `ANALYTICS.md` for set-up (GoatCounter and/or Microsoft Clarity) and add `?track=debug` to the address to watch it live.
+
+## Site editor (/admin)
+
+`admin/` is a no-code editor: drag sections to reorder or hide them, click any text in the live preview to edit it (all 5 languages), and manage projects, products, partner logos, hero clips, quotes, contact details and settings with uploads. Publishing commits to this repository. All editable content lives in the JSON block in `projects.js` (`window.SITE_DATA`). See `ADMIN.md`.

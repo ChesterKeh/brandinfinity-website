@@ -461,13 +461,26 @@ window.I18N = (() => {
   let lang = "en";
   try { const s = localStorage.getItem("bi-lang"); if (LANGS.includes(s)) lang = s; } catch (e) {}
 
-  const t = (key, en) => (lang !== "en" && DICT[lang] && DICT[lang][key] != null ? DICT[lang][key] : (en != null ? en : key));
+  // Edits made in /admin (SITE_DATA.text): { key: { en, th, zh, ko, ja } } win over the built-in text
+  const OV = () => ((window.SITE_DATA || {}).text || {});
+  const ov = (key, l) => { const o = OV()[key]; return o && typeof o[l] === "string" && o[l].trim() !== "" ? o[l] : null; };
+  const t = (key, en) => {
+    const o = ov(key, lang); if (o != null) return o;
+    if (lang !== "en" && DICT[lang] && DICT[lang][key] != null) return DICT[lang][key];
+    const oe = ov(key, "en"); if (oe != null) return oe;
+    return en != null ? en : key;
+  };
 
   const apply = (root = document) => {
     root.querySelectorAll("[data-i18n]").forEach((el) => {
       if (el.dataset.en == null) el.dataset.en = el.innerHTML;
-      const tr = lang !== "en" && DICT[lang] ? DICT[lang][el.dataset.i18n] : null;
-      if (tr != null) el.textContent = tr; else el.innerHTML = el.dataset.en;
+      const key = el.dataset.i18n;
+      const custom = ov(key, lang);
+      const tr = custom != null ? custom : (lang !== "en" && DICT[lang] ? DICT[lang][key] : null);
+      const enEdit = ov(key, "en");
+      if (tr != null) el.textContent = tr;
+      else if (enEdit != null && (lang === "en" || !(DICT[lang] && DICT[lang][key] != null))) el.textContent = enEdit;
+      else el.innerHTML = el.dataset.en;
     });
     root.querySelectorAll("[data-i18n-ph]").forEach((el) => {
       if (el.dataset.enPh == null) el.dataset.enPh = el.placeholder;
@@ -494,5 +507,5 @@ window.I18N = (() => {
     document.dispatchEvent(new CustomEvent("langchange", { detail: l }));
   };
 
-  return { t, apply, set, get lang() { return lang; } };
+  return { t, apply, set, get lang() { return lang; }, dict: DICT };
 })();
