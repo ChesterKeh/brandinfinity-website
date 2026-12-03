@@ -209,7 +209,8 @@ window.PARTNER_LINKS = {
   SITE — switches for features that need an account. Leave a value empty to keep it off.
     formEndpoint : a Formspree form URL (https://formspree.io/f/xxxxxxx). When set, the contact form
                    sends straight to the inbox; when empty, it opens the visitor's email app instead.
-    goatcounter  : your GoatCounter code (the "xxx" in xxx.goatcounter.com) for privacy-friendly visit stats.
+    goatcounter  : your GoatCounter code (the "xxx" in xxx.goatcounter.com) for privacy-friendly visit stats,
+                   section time and click events (see ANALYTICS.md).
 */
 window.SITE = {
   /* EmailJS (free, 200 emails/month): sends the team a "new enquiry" email and the visitor a branded
@@ -221,6 +222,7 @@ window.SITE = {
     confirmTemplate: ""     // template ID for emails/enquiry-confirmation.html (to the visitor)
   },
   formEndpoint: "",
+  clarity: "",              // Microsoft Clarity project ID (heatmaps + session replays), see ANALYTICS.md
   goatcounter: ""
 };
 

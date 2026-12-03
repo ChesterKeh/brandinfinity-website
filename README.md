@@ -95,3 +95,7 @@ Add `?look=cinema` to the address (e.g. `https://chesterkeh.github.io/brandinfin
 ## Enquiry emails
 
 `emails/` holds the two branded email templates (team notification + visitor confirmation) and `EMAIL-SETUP.md`, the 10-minute EmailJS set-up that makes the form send them. Until the four EmailJS values are filled in under `SITE.emailjs` in `projects.js`, the form opens the visitor's email app.
+
+## Analytics
+
+`analytics.js` tracks time per section, clicks and scroll depth (no personal data). See `ANALYTICS.md` for set-up (GoatCounter and/or Microsoft Clarity) and add `?track=debug` to the address to watch it live.
