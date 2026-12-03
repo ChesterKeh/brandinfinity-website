@@ -1121,3 +1121,28 @@ html:not([data-theme="dark"]) .poster-bg img { opacity: .12 !important; filter: 
 html[data-lang="zh"] .hero-title, html[data-lang="ja"] .hero-title { word-spacing: 0; }
 /* 2. Landing on "All projects" from a hero keyword: clear the fixed header with room to spare */
 #all { scroll-margin-top: 96px; }
+
+/* Round 22: "Your brand × the next big IP" card: a hover you can actually see
+   red gradient → black card, gradient headline, spinning rings, CTA becomes a button, card lifts */
+.tile-cta { transition: background .35s ease, transform .35s cubic-bezier(.2,.7,.2,1), box-shadow .35s ease !important; will-change: transform; }
+.tile-cta::after { transition: transform .8s cubic-bezier(.2,.7,.2,1), opacity .35s; }
+.tile-cta strong span, .tile-cta strong i { transition: color .3s; }
+.tile-cta > span:last-child { align-self: flex-start; display: inline-flex; align-items: center; gap: 8px; padding: 10px 0; border-radius: 999px;
+  transition: background .35s, padding .35s cubic-bezier(.2,.7,.2,1), color .3s, letter-spacing .35s; }
+.tile-cta:hover, .tile-cta:focus-visible, html:not([data-theme="dark"]) .tile-cta:hover {
+  background: #0b0b0c !important; color: #fff; transform: translateY(-6px); box-shadow: 0 26px 50px -24px rgba(11,11,12,.75), 0 0 0 1px rgba(242,107,29,.35);
+}
+.tile-cta:hover::after, .tile-cta:focus-visible::after { transform: rotate(90deg) scale(1.18); opacity: 1; }
+.tile-cta:hover strong i, .tile-cta:focus-visible strong i { color: var(--orange) !important; }
+.tile-cta:hover strong span:last-child, .tile-cta:focus-visible strong span:last-child {
+  background: var(--grad); -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-fill-color: transparent;
+}
+.tile-cta:hover > span:first-child, .tile-cta:focus-visible > span:first-child { color: var(--orange); }
+.tile-cta:hover > span:last-child, .tile-cta:focus-visible > span:last-child {
+  background: var(--grad); padding: 12px 20px; color: #fff; letter-spacing: .1em;
+}
+.tile-cta:focus-visible { outline: 2px solid var(--orange); outline-offset: 3px; }
+@media (prefers-reduced-motion: reduce) {
+  .tile-cta:hover, .tile-cta:focus-visible { transform: none; }
+  .tile-cta:hover::after, .tile-cta:focus-visible::after { transform: none; }
+}
