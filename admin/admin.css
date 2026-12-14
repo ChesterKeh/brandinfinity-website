@@ -312,3 +312,28 @@ input::placeholder, textarea::placeholder { color: #b8aea4; opacity: 1; }
 .dash-tip { position: fixed; z-index: 200; pointer-events: none; background: var(--ink); color: #fff; font-size: 12px; line-height: 1.4; padding: 7px 10px; border-radius: 6px; max-width: 280px; box-shadow: 0 6px 18px rgba(0,0,0,.18); }
 @media (max-width: 1280px) { .dash-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); } .dash-grid3 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 760px) { .dash-grid3 { grid-template-columns: 1fr; } .dash { padding: 16px; } }
+/* where visitors are */
+.dash-geo { --c-land: #efe8df; }
+.dash-geo-top { display: grid; grid-template-columns: minmax(0, 1fr) 260px; gap: 20px; margin-top: 12px; align-items: start; }
+.dash-zoom { margin-bottom: 8px; }
+.dash-map svg { display: block; width: 100%; height: auto; }
+.dash-land { fill: var(--c-land); }
+.dash-dot { fill: var(--c-bar); fill-opacity: .82; stroke: #fff; cursor: pointer; }
+.dash-dot:hover, .dash-dot:focus { fill-opacity: 1; outline: none; }
+.dash-maplabel { fill: var(--ink); stroke: #fff; paint-order: stroke; font-family: var(--sans); font-weight: 500; pointer-events: none; }
+.dash-flat { border: 0; padding: 0; background: none; }
+.dash-drill:not(:empty) { margin-top: 14px; }
+.dash-drill .dash-card { position: relative; background: var(--soft); border-color: transparent; }
+.dash-x { position: absolute; top: 8px; right: 10px; font-size: 20px; line-height: 1; color: var(--ink-2); width: 28px; height: 28px; border-radius: 6px; }
+.dash-x:hover { background: #fff; }
+.dash-bars li.pick, .dash-countries tr.pick { cursor: pointer; }
+.dash-countries { margin-top: 16px; }
+.dash-countries table { width: 100%; border-collapse: collapse; font-size: 12.5px; font-variant-numeric: tabular-nums; }
+.dash-countries th { text-align: left; font-weight: 500; color: var(--ink-3); padding: 0 10px 6px 0; border-bottom: 1px solid var(--c-grid); }
+.dash-countries td { padding: 6px 10px 6px 0; border-bottom: 1px solid var(--c-grid); }
+.dash-countries .num { text-align: right; }
+.dash-countries td.bar { width: 28%; }
+.dash-countries td.bar i { display: block; height: 8px; background: var(--c-bar); border-radius: 0 4px 4px 0; }
+.dash-countries tr.pick:hover td, .dash-countries tr.pick:focus td { background: var(--soft); }
+.dash-more { margin-top: 10px; font-size: 13px; color: var(--red); font-weight: 500; }
+@media (max-width: 1280px) { .dash-geo-top { grid-template-columns: 1fr; } .dash-countries td:nth-child(2), .dash-countries th:nth-child(2) { display: none; } }

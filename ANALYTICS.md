@@ -25,6 +25,7 @@ Normal visitors never see the panel.
 2. Put the code in `projects.js`: `goatcounter: "brandinfinity"`.
 3. Publish. Visits and all the events above appear on the dashboard.
 4. To see the numbers inside the site editor (**Dashboard**), create an API key in GoatCounter (Settings → API, tick only “Read statistics”) and paste it into the Dashboard panel. It is stored only in that browser. Counting starts from the day the code is published; there's no history before that.
+   For the state/region breakdown on the dashboard's world map, check that **Region** is ticked under Settings → Data collection in GoatCounter (country is always collected).
 
 Other events: `finder/start`, `finder/done/<industry>/<audience>/<window>`, `finder/send`, `planner/<months>m`, `case-share/<slug>`, `pitch-open/<id>`, `enquiry-sent`.
 

@@ -74,18 +74,19 @@
       clicks: pick("click/").map((r) => { const [sec, ...rest] = r.name.split("/"); return { name: `${rest.join("/")} · ${SECTION_NAMES[sec] || sec}`, count: r.count }; }),
       pitches: pick("pitch-open/"), finder: pick("finder/done/").map((r) => ({ name: r.name.replace(/\//g, " · "), count: r.count })),
       refs: hs(tables.toprefs).map((r) => ({ name: r.name || "Direct, or the source isn't shared", count: r.count })),
-      countries: hs(tables.locations).map((r) => ({ name: r.name || "Unknown", count: r.count })),
+      countries: ((tables.locations && tables.locations.stats) || []).map((r) => ({ id: r.id || "", name: r.name || "Unknown", count: r.count || 0 })),
+      languages: hs(tables.languages).filter((r) => r.name).map((r) => ({ name: r.name, count: r.count })),
       devices: hs(tables.sizes).map((r) => ({ name: r.name || "Unknown", count: r.count })),
       browsers: hs(tables.browsers).map((r) => ({ name: r.name || "Unknown", count: r.count })),
       truncated: !!cur.more
     };
   }
-  async function load(code, key, days) {
-    const get = api(code, key), cur = range(days), prev = range(days, 1);
+  async function load(get, days) {
+    const cur = range(days), prev = range(days, 1);
     const hits = await get(`/stats/hits?${cur.q}&group=day&limit=100`);
     const hitsPrev = await get(`/stats/hits?${prev.q}&limit=100`);
     const tables = {};
-    for (const page of ["toprefs", "locations", "sizes", "browsers"]) { try { tables[page] = await get(`/stats/${page}?${cur.q}&limit=8`); } catch (e) { if (e.status === 401 || e.status === 403) throw e; } }
+    for (const page of ["toprefs", "locations", "sizes", "browsers", "languages"]) { try { tables[page] = await get(`/stats/${page}?${cur.q}&limit=${page === "locations" ? 100 : 8}`); } catch (e) { if (e.status === 401 || e.status === 403) throw e; } }
     return shape(days, hits, hitsPrev, tables);
   }
 
@@ -103,7 +104,10 @@
       clicks: [["Start a project · Header", 0.12], ["Watch showreel · Hero", 0.1], ["project:msi-venom · Our work", 0.07], ["nav:#services · Header", 0.05], ["email · Contact", 0.03]].map(([name, f]) => ({ name, count: n(f) })),
       pitches: [], finder: [],
       refs: [["Direct, or the source isn't shared", 0.46], ["Google", 0.24], ["LinkedIn", 0.17], ["WhatsApp", 0.07], ["Instagram", 0.04]].map(([name, f]) => ({ name, count: n(f) })),
-      countries: [["Singapore", 0.58], ["Malaysia", 0.12], ["Thailand", 0.08], ["Indonesia", 0.06], ["Philippines", 0.05], ["United States", 0.04]].map(([name, f]) => ({ name, count: n(f) })),
+      countries: [["SG", "Singapore", 0.41], ["MY", "Malaysia", 0.1], ["TH", "Thailand", 0.07], ["ID", "Indonesia", 0.06], ["PH", "Philippines", 0.05], ["HK", "Hong Kong", 0.045], ["VN", "Vietnam", 0.035],
+        ["US", "United States", 0.04], ["GB", "United Kingdom", 0.03], ["AU", "Australia", 0.03], ["JP", "Japan", 0.025], ["KR", "South Korea", 0.02], ["IN", "India", 0.02], ["CN", "China", 0.015], ["TW", "Taiwan", 0.012],
+        ["AE", "United Arab Emirates", 0.01], ["DE", "Germany", 0.008], ["FR", "France", 0.006], ["CA", "Canada", 0.005], ["", "Unknown", 0.009]].map(([id, name, f]) => ({ id, name, count: Math.max(1, n(f)) })),
+      languages: [["English", 0.74], ["Chinese", 0.1], ["Thai", 0.05], ["Malay", 0.04], ["Japanese", 0.03], ["Korean", 0.02]].map(([name, f]) => ({ name, count: n(f) })),
       devices: [["Computer monitors", 0.52], ["Phones", 0.41], ["Tablets and small laptops", 0.07]].map(([name, f]) => ({ name, count: n(f) })),
       browsers: [["Chrome", 0.55], ["Safari", 0.33], ["Edge", 0.08], ["Firefox", 0.04]].map(([name, f]) => ({ name, count: n(f) })),
       truncated: false
@@ -131,7 +135,7 @@
   function tile(label, value, sub, d) {
     return h("div", { class: "dash-tile" }, h("p", { class: "dash-k" }, label), h("p", { class: "dash-v" }, value), sub ? h("p", { class: "dash-sub" }, sub) : null, d);
   }
-  function barList(title, items, total, { note, empty, unit } = {}) {
+  function barList(title, items, total, { note, empty, unit, of = "of all visitors", onPick } = {}) {
     const max = Math.max(1, ...items.map((x) => x.count));
     const box = h("section", { class: "dash-card" }, h("h3", {}, title), note ? h("p", { class: "dash-note" }, note) : null);
     if (!items.length) { box.append(h("p", { class: "dash-empty" }, empty || "Nothing yet.")); return box; }
@@ -142,7 +146,8 @@
       const li = h("li", { tabindex: 0 },
         h("span", { class: "dash-bl" }, x.name), h("span", { class: "dash-bv" }, val),
         h("span", { class: "dash-bt", "aria-hidden": "true" }, h("i", { style: `width:${Math.max(1.5, (x.count / max) * 100)}%` })));
-      const html = `<b>${esc(x.name)}</b><br>${fmt(x.count)} visitors${share != null ? ` · ${share}% of all visitors` : ""}`;
+      const html = `<b>${esc(x.name)}</b><br>${fmt(x.count)} visitors${share != null ? ` · ${share}% ${of}` : ""}`;
+      if (onPick) { li.classList.add("pick"); li.addEventListener("click", () => onPick(x)); li.addEventListener("keydown", (e) => { if (e.key === "Enter") onPick(x); }); }
       li.addEventListener("mousemove", (e) => showTip(e, html)); li.addEventListener("mouseleave", hideTip);
       li.addEventListener("focus", () => { const r = li.getBoundingClientRect(); showTip({ clientX: r.left + 40, clientY: r.top }, html); }); li.addEventListener("blur", hideTip);
       ol.append(li);
@@ -185,6 +190,98 @@
     return box;
   }
 
+  /* ---------- Where visitors are: world map, world regions, every country, regions inside a country ---------- */
+  const VIEWS = { World: [0, 0, 960, 500], "Asia-Pacific": [585, 105, 375, 315], Europe: [415, 40, 200, 135], Americas: [40, 40, 400, 400] };
+  const SAMPLE_REGIONS = { MY: [["Kuala Lumpur", 0.46], ["Selangor", 0.28], ["Penang", 0.12], ["Johor", 0.09], ["Sabah", 0.05]], TH: [["Bangkok", 0.71], ["Chiang Mai", 0.12], ["Phuket", 0.09], ["Chon Buri", 0.08]],
+    ID: [["Jakarta", 0.55], ["West Java", 0.2], ["Bali", 0.13], ["East Java", 0.12]], US: [["California", 0.38], ["New York", 0.27], ["Texas", 0.13], ["Washington", 0.12], ["Florida", 0.1]],
+    AU: [["New South Wales", 0.48], ["Victoria", 0.34], ["Queensland", 0.18]], GB: [["England", 0.86], ["Scotland", 0.14]] };
+  function geoCard(d, opts) {
+    const W = window.BI_WORLD || { w: 960, h: 500, land: "", c: {} };
+    const list = d.countries.filter((c) => c.count > 0).sort((a, b) => b.count - a.count);
+    const total = list.reduce((a, c) => a + c.count, 0);
+    const box = h("section", { class: "dash-card dash-wide dash-geo" });
+    box.append(h("h3", {}, "Where your visitors are"));
+    if (!list.length) { box.append(h("p", { class: "dash-empty" }, "No locations yet. GoatCounter works out the country from each visit; they'll appear here once people visit.")); return box; }
+    const where = (c) => (c.id && W.c[c.id] ? W.c[c.id][3] : "Unknown");
+    const groups = {}; list.forEach((c) => { groups[where(c)] = (groups[where(c)] || 0) + c.count; });
+    const top = list[0], home = where(top), countriesN = list.filter((c) => c.id).length;
+    const restHome = list.filter((c) => c !== top && where(c) === home).reduce((a, c) => a + c.count, 0);
+    box.append(h("p", { class: "dash-note" }, `Visitors from ${countriesN} ${countriesN === 1 ? "country" : "countries"}. ${pct(top.count, total)}% from ${top.name}` +
+      (home !== "Unknown" ? `, ${pct(restHome, total)}% from the rest of ${home}, ${pct(total - top.count - restHome - (groups.Unknown || 0), total)}% from further away.` : ".") +
+      (groups.Unknown ? ` Location unknown for ${pct(groups.Unknown, total)}%.` : "")));
+    let view = "World";
+    const zoom = h("div", { class: "dash-range dash-zoom", role: "group", "aria-label": "Map area" });
+    const mapBox = h("div", { class: "dash-map" });
+    const drillBox = h("div", { class: "dash-drill", "aria-live": "polite" });
+    const drawZoom = () => { zoom.innerHTML = ""; Object.keys(VIEWS).forEach((k) => zoom.append(h("button", { type: "button", class: k === view ? "on" : "", "aria-pressed": String(k === view), onclick: () => { view = k; drawZoom(); drawMap(); } }, k))); };
+    const max = Math.max(...list.map((c) => c.count));
+    const drawMap = () => {
+      const vb = VIEWS[view], pxW = Math.max(280, mapBox.clientWidth), k = vb[2] / pxW;
+      const svg = s("svg", { viewBox: vb.join(" "), width: "100%", style: `aspect-ratio:${vb[2]} / ${vb[3]}`, role: "img", "aria-label": `Map of visitors by country, ${view}. The table below lists every country.` });
+      svg.append(s("path", { d: W.land, class: "dash-land" }));
+      const pts = list.filter((c) => c.id && W.c[c.id]);
+      const inView = (p) => p[0] >= vb[0] && p[0] <= vb[0] + vb[2] && p[1] >= vb[1] && p[1] <= vb[1] + vb[3];
+      pts.forEach((c) => {
+        const p = W.c[c.id], r = (4 + Math.sqrt(c.count / max) * 22) * k;
+        const dot = s("circle", { cx: p[0], cy: p[1], r, class: "dash-dot", "stroke-width": 1.5 * k, tabindex: 0, "aria-label": `${c.name}: ${fmt(c.count)} visitors` });
+        const html = `<b>${esc(c.name)}</b><br>${fmt(c.count)} visitors · ${pct(c.count, total)}%<br><span style="opacity:.75">${esc(p[3])} · click for regions</span>`;
+        dot.addEventListener("mousemove", (e) => showTip(e, html)); dot.addEventListener("mouseleave", hideTip);
+        dot.addEventListener("click", () => drill(c)); dot.addEventListener("keydown", (e) => { if (e.key === "Enter") drill(c); });
+        svg.append(dot);
+      });
+      // name the three biggest in view, with a halo so the land doesn't cut through the text
+      // Try right, left, above, below each bubble; skip the name if every spot hits a bubble or another name.
+      const fs = 12 * k, boxes = [], hits = (a, b) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
+      const discs = pts.filter((c) => inView(W.c[c.id])).map((c) => { const p = W.c[c.id], r = (4 + Math.sqrt(c.count / max) * 22) * k; return { x: p[0] - r, y: p[1] - r, w: 2 * r, h: 2 * r }; });
+      pts.filter((c) => inView(W.c[c.id])).slice(0, 4).forEach((c) => {
+        const p = W.c[c.id], r = (4 + Math.sqrt(c.count / max) * 22) * k, tw = c.name.length * fs * 0.6, gap = 4 * k;
+        const spots = [[p[0] + r + gap, p[1] - fs / 2, "start"], [p[0] - r - gap - tw, p[1] - fs / 2, "start"], [p[0] - tw / 2, p[1] - r - gap - fs, "start"], [p[0] - tw / 2, p[1] + r + gap, "start"]];
+        const ok = spots.map(([x, y]) => ({ x, y, w: tw, h: fs })).find((bx) => bx.x >= vb[0] && bx.x + bx.w <= vb[0] + vb[2] && bx.y >= vb[1] && bx.y + bx.h <= vb[1] + vb[3]
+          && !boxes.some((o) => hits(o, bx)) && !discs.some((o) => hits(o, { x: bx.x + gap / 2, y: bx.y + 1 * k, w: bx.w - gap, h: bx.h - 2 * k })));
+        if (!ok) return;
+        boxes.push(ok);
+        svg.append(s("text", { x: ok.x, y: ok.y + fs * 0.82, class: "dash-maplabel", style: `font-size:${fs}px;stroke-width:${3 * k}px` }, c.name));
+      });
+      mapBox.innerHTML = ""; mapBox.append(svg);
+    };
+    async function drill(c) {
+      if (!c.id) return;
+      drillBox.innerHTML = ""; drillBox.append(h("p", { class: "dash-empty" }, `Loading ${c.name}…`));
+      let regs = [];
+      try {
+        if (opts.sample) regs = (SAMPLE_REGIONS[c.id] || []).map(([name, f]) => ({ name, count: Math.max(1, Math.round(c.count * f)) }));
+        else { const r = await opts.get(`/stats/locations/${encodeURIComponent(c.id)}?${range(opts.days).q}&limit=20`); regs = ((r && r.stats) || []).filter((x) => x.count).map((x) => ({ name: x.name || "Unknown", count: x.count })); }
+      } catch (e) { if (e.status === 404) regs = []; else { drillBox.innerHTML = ""; drillBox.append(h("p", { class: "dash-empty" }, `Couldn't load the regions for ${c.name} just now.`)); return; } }
+      drillBox.innerHTML = "";
+      const closeBtn = h("button", { type: "button", class: "dash-x", "aria-label": "Close", onclick: () => { drillBox.innerHTML = ""; } }, "×");
+      if (!regs.length) drillBox.append(h("div", { class: "dash-card" }, closeBtn, h("h3", {}, `Inside ${c.name}`), h("p", { class: "dash-empty" }, c.id === "SG" || c.id === "HK" ? "Not split further." : "No state or region breakdown for this country. GoatCounter only has it for some countries, and only when “Region” is ticked in its settings.")));
+      else { const bl = barList(`Inside ${c.name}`, regs, c.count, { unit: "share", of: `of ${c.name}`, note: `${fmt(c.count)} visitors, by state or region.` }); bl.prepend(closeBtn); drillBox.append(bl); }
+      drillBox.scrollIntoView({ block: "nearest", behavior: "smooth" });
+    }
+    const side = barList("By world region", Object.entries(groups).map(([name, count]) => ({ name, count })).sort((a, b) => (a.name === "Unknown") - (b.name === "Unknown") || b.count - a.count), total, { unit: "share", of: "of visitors" });
+    side.classList.add("dash-flat");
+    box.append(h("div", { class: "dash-geo-top" }, h("div", {}, zoom, mapBox, h("p", { class: "dash-note" }, "Bubble size = visitors. Click a bubble or a country below for its states or regions.")), side), drillBox);
+    // every country, as a table
+    let all = false;
+    const tblBox = h("div", { class: "dash-countries" });
+    const drawTable = () => {
+      const rows = all ? list : list.slice(0, 12);
+      tblBox.innerHTML = "";
+      tblBox.append(h("table", {}, h("thead", {}, h("tr", {}, h("th", {}, "Country"), h("th", {}, "World region"), h("th", { class: "num" }, "Visitors"), h("th", { class: "num" }, "Share"), h("th", { "aria-hidden": "true" }))),
+        h("tbody", {}, rows.map((c) => {
+          const tr = h("tr", { tabindex: c.id ? 0 : null, class: c.id ? "pick" : "" }, h("td", {}, c.name), h("td", {}, where(c)), h("td", { class: "num" }, fmt(c.count)), h("td", { class: "num" }, pct(c.count, total) + "%"),
+            h("td", { class: "bar", "aria-hidden": "true" }, h("i", { style: `width:${Math.max(1.5, (c.count / max) * 100)}%` })));
+          if (c.id) { tr.addEventListener("click", () => drill(c)); tr.addEventListener("keydown", (e) => { if (e.key === "Enter") drill(c); }); }
+          return tr;
+        }))));
+      if (list.length > 12) tblBox.append(h("button", { type: "button", class: "dash-more", onclick: () => { all = !all; drawTable(); } }, all ? "Show fewer" : `Show all ${list.length} countries`));
+    };
+    box.append(tblBox);
+    drawZoom(); drawTable(); requestAnimationFrame(drawMap);
+    if (window.ResizeObserver) { let w = 0; new ResizeObserver(() => { if (mapBox.clientWidth !== w) { w = mapBox.clientWidth; drawMap(); } }).observe(mapBox); }
+    return box;
+  }
+
   /* ---------- The page ---------- */
   function paint(el, d, opts) {
     const n = opts.days, rate = pct(d.enq, d.visitors), ratePrev = pct(d.enqPrev, d.visitorsPrev);
@@ -197,9 +294,10 @@
         tile("Enquiry rate", `${rate}%`, "of visitors sent an enquiry", delta(rate, ratePrev, n, "pt")),
         tile("Stayed 1 minute+", `${pct(d.engaged, d.visitors)}%`, `${fmt(d.engaged)} visitors`, delta(pct(d.engaged, d.visitors), pct(d.engagedPrev, d.visitorsPrev), n, "pt"))),
       dayChart(d.days),
+      geoCard(d, opts),
       h("div", { class: "dash-grid3" },
         barList("Where visitors come from", d.refs, d.visitors, { unit: "share" }),
-        barList("Countries", d.countries, d.visitors, { unit: "share" }),
+        d.languages.length ? barList("Browser language", d.languages, d.visitors, { unit: "share", note: "The language their phone or computer is set to." }) : null,
         barList("Screen", d.devices, d.visitors, { unit: "share" }),
         barList("How far people scroll", d.scroll, d.visitors, { unit: "share", note: "Share of visitors who got at least this far." }),
         barList("Sections people read", d.sections, d.visitors, { unit: "share", note: "Visitors who spent 30 seconds or more on it." }),
@@ -219,7 +317,8 @@
     const body = h("div", { class: "dash-body" }, h("p", { class: "dash-empty" }, "Loading the numbers…"));
     el.append(head, body);
     if (opts.sample) return paint(body, sample(opts.days), opts);
-    try { paint(body, await load(opts.code, opts.key, opts.days), opts); }
+    opts.get = api(opts.code, opts.key);
+    try { paint(body, await load(opts.get, opts.days), opts); }
     catch (e) {
       body.innerHTML = "";
       body.append(h("p", { class: "dash-sample warn" }, e.status === 401 || e.status === 403 ? "GoatCounter didn't accept the key. Check it has “Read statistics”, or remove it in the panel on the right and add a new one."
