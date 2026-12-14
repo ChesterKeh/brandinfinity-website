@@ -9,10 +9,44 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Lexend:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="admin.css?v=1">
+<link rel="stylesheet" href="admin.css?v=3">
 </head>
 <body>
-<div class="app" id="app">
+<!-- Sign-in: the editor stays locked until a valid key is checked with GitHub -->
+<div class="gate" id="gate">
+  <div class="gate-card" role="dialog" aria-labelledby="gateTitle">
+    <img src="../assets/mark.png" alt="" width="40" height="38">
+    <h1 id="gateTitle">Site editor</h1>
+    <p class="gate-sub">Sign in to edit the Brand Infinity website.</p>
+    <div class="gate-checking" id="gateChecking"><span></span>Checking your sign-in…</div>
+    <form id="gateForm" hidden autocomplete="off">
+      <label class="gate-field"><span>Your access key</span>
+        <input type="password" id="gateKey" placeholder="github_pat_…" spellcheck="false" autocapitalize="off" required>
+      </label>
+      <label class="check"><input type="checkbox" id="gateRemember"> Keep me signed in on this computer</label>
+      <p class="gate-err" id="gateErr" role="alert" hidden></p>
+      <button class="primary-btn big" type="submit" id="gateBtn">Sign in</button>
+      <details class="gate-help">
+        <summary>How do I get a key?</summary>
+        <p>Ask the site owner for one, or, if you're the owner:</p>
+        <ol>
+          <li>Open <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">GitHub → new access token</a>.</li>
+          <li>Repository access: <b>Only select repositories</b> → <span id="gateRepoName">the site's repository</span>.</li>
+          <li>Permissions → Repository → <b>Contents: Read and write</b>. Generate and paste it above.</li>
+        </ol>
+        <p>Best practice: give each person their own key, so you can see who changed what and switch off one person's access without affecting others.</p>
+      </details>
+      <details class="gate-help">
+        <summary>Project settings</summary>
+        <div class="row2"><label class="gate-field"><span>Owner</span><input type="text" id="gateOwner"></label><label class="gate-field"><span>Repository</span><input type="text" id="gateRepo"></label></div>
+        <label class="gate-field"><span>Branch</span><input type="text" id="gateBranch"></label>
+      </details>
+    </form>
+    <p class="gate-foot">Signing in only unlocks editing in this browser. Nothing goes live until you press Publish.</p>
+  </div>
+</div>
+
+<div class="app" id="app" hidden>
 
   <!-- Top bar -->
   <header class="top">
@@ -35,6 +69,7 @@
       <button class="icon-btn" id="redoBtn" title="Redo (Ctrl+Shift+Z)" aria-label="Redo" disabled><svg viewBox="0 0 24 24" width="18" height="18"><path d="m15 14 5-5-5-5M20 9H10a6 6 0 0 0 0 12h3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
       <span class="status" id="status"><i></i><span>No changes</span></span>
       <a class="ghost-btn" id="viewLive" href="../" target="_blank" rel="noopener">View live site</a>
+      <div class="who" id="who"><img id="whoAvatar" alt="" width="26" height="26"><span id="whoName"></span><button type="button" class="who-out" id="signOut">Sign out</button></div>
       <button class="primary-btn" id="publishBtn" disabled>Publish</button>
     </div>
   </header>
@@ -83,6 +118,6 @@
 <div class="toasts" id="toasts" aria-live="polite"></div>
 <input type="file" id="filePick" hidden>
 
-<script src="admin.js?v=1"></script>
+<script src="admin.js?v=2"></script>
 </body>
 </html>

@@ -694,7 +694,12 @@ window.SITE_DATA = /*DATA-START*/{
     },
     "formEndpoint": "",
     "clarity": "",
-    "goatcounter": ""
+    "goatcounter": "",
+    "publishing": {
+      "owner": "chesterkeh",
+      "repo": "brandinfinity-website",
+      "branch": "main"
+    }
   }
 }/*DATA-END*/;
 

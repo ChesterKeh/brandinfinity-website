@@ -35,17 +35,32 @@ The screen has three parts:
 - **Publish** shows the list of changes, then puts them live. The site updates about a minute later, and the editor tells you when it's live.
 - **Discard all changes** (bottom left) goes back to what's live.
 
-## First-time setup for publishing (once per computer)
+## Signing in (security)
 
-Publishing saves into the site's GitHub project, so the editor needs a key the first time you press Publish:
+The editor is locked. Opening `/admin` shows a **Sign in** screen; nothing of the editor loads until a valid key is entered.
 
-1. While signed in to GitHub as the site owner, open https://github.com/settings/personal-access-tokens/new
-2. Name it e.g. "Site editor", choose an expiry date, and under **Repository access** pick **Only select repositories →
-   brandinfinity-website**.
-3. Under **Permissions → Repository permissions**, set **Contents** to **Read and write**.
-4. Generate, copy, and paste it into the editor's **Connect** box.
+- **What protects the site:** changes can only go live with an **access key that has write permission** to the website's GitHub project.
+  The key is checked with GitHub **every time** the editor opens, so a deleted or expired key stops working immediately.
+- **One key per person** (recommended): everyone signs in with their own key. The top bar shows who is signed in, and
+  **Settings → Recent changes** shows who published what and when. To remove someone's access, delete their key on GitHub
+  (github.com → Settings → Developer settings → Personal access tokens).
+- **Keep me signed in on this computer:** leave it **unticked** on shared or work-pool computers. Then the editor signs out
+  when the browser closes, or after **30 minutes without activity**.
+- **Sign out** is in the top bar. It can also wipe any unpublished changes from that computer.
+- The editor page is hidden from Google (`noindex` + `robots.txt`).
 
-The key stays in that browser only. Don't connect on a shared computer. To remove it: **Settings → Disconnect this browser**.
+### Creating a key (2 minutes, done by the site owner)
+1. Sign in to GitHub as the site owner and open https://github.com/settings/personal-access-tokens/new
+2. Name it after the person (e.g. "Site editor – Mei"), set an **expiry date**, and under **Repository access** pick
+   **Only select repositories → brandinfinity-website**.
+3. Under **Permissions → Repository permissions**, set **Contents** to **Read and write**. Nothing else.
+4. Generate, and send the key to that person privately (not by email in plain text if you can avoid it; a password manager or in person is best).
+
+Keys only work on this one project and can only change its files: they can't touch anything else in the GitHub account.
+
+### Even stronger (once the site is on Cloudflare)
+Cloudflare Access can put a company-email login (one-time code by email) in front of `/admin`, so people outside the team
+can't even see the sign-in page. Free for small teams; takes about 10 minutes to switch on after moving to Cloudflare.
 
 ## Good to know
 - Two people editing at the same time: whoever publishes second is warned before overwriting the other's changes.

@@ -781,12 +781,13 @@
     pb.append(h("div", { class: "group-title" }, "Visitor analytics"));
     pb.append(fld("GoatCounter code", textInput(() => st.goatcounter, (v) => { st.goatcounter = v.trim(); }, { placeholder: "brandinfinity" }), "The part before .goatcounter.com. See ANALYTICS.md."));
     pb.append(fld("Microsoft Clarity project ID", textInput(() => st.clarity, (v) => { st.clarity = v.trim(); }), "Optional: heatmaps and replays. Needs a cookie notice on the live domain."));
-    pb.append(h("div", { class: "group-title" }, "Publishing"));
+    pb.append(h("div", { class: "group-title" }, "Access & activity"));
     const g = ghConf();
-    pb.append(h("p", { class: "p-note" }, g.token ? `Connected to ${g.owner}/${g.repo} (${g.branch}) in this browser.` : "Not connected yet. You'll be asked to connect the first time you publish."));
-    pb.append(h("div", { style: "display:flex;gap:8px;flex-wrap:wrap" },
-      h("button", { type: "button", class: "btn2", onclick: () => connectDialog() }, g.token ? "Change connection" : "Connect"),
-      g.token ? h("button", { type: "button", class: "btn2", onclick: () => { localStorage.removeItem(LS.gh); toast("Disconnected in this browser"); renderPanel(); } }, "Disconnect this browser") : null));
+    pb.append(h("p", { class: "p-note" }, `Signed in as ${S.user ? (S.user.name || S.user.login) : "an editor"} · publishing to ${g.owner}/${g.repo} (${g.branch}) · ${g.remembered ? "kept signed in on this computer" : "signs out when the browser closes or after 30 minutes idle"}.`));
+    pb.append(h("div", { style: "display:flex;gap:8px;flex-wrap:wrap" }, h("button", { type: "button", class: "btn2", onclick: () => signOut() }, "Sign out")));
+    const act = h("ul", { class: "activity" }, h("li", {}, h("span"), h("span", { class: "f-hint" }, "Loading recent changes…")));
+    pb.append(fld("Recent changes to the site", act, "Every publish is recorded with who made it. Remove someone's access by deleting their key on GitHub."));
+    loadActivity(act);
   };
   // Header & footer have text only
   CONTENT.header = null; CONTENT.footer = null;
@@ -809,46 +810,28 @@
   }
 
   /* ---------- Publishing to GitHub ---------- */
+  let PUB = {};   // settings.publishing from the live projects.js (public: which repository the site lives in)
   function ghConf() {
-    let c = {}; try { c = JSON.parse(localStorage.getItem(LS.gh) || "{}"); } catch (e) {}
+    let c = {};
+    try { c = JSON.parse(sessionStorage.getItem(LS.gh) || localStorage.getItem(LS.gh) || "{}"); } catch (e) {}
     const m = location.hostname.match(/^([\w-]+)\.github\.io$/);
-    return { owner: c.owner || (m ? m[1] : ""), repo: c.repo || (m ? location.pathname.split("/").filter(Boolean)[0] || "" : ""), branch: c.branch || "main", token: c.token || "" };
+    return {
+      owner: c.owner || PUB.owner || (m ? m[1] : ""),
+      repo: c.repo || PUB.repo || (m ? location.pathname.split("/").filter(Boolean)[0] || "" : ""),
+      branch: c.branch || PUB.branch || "main", token: c.token || "",
+      remembered: !!localStorage.getItem(LS.gh)
+    };
   }
+  function saveCreds(conf, remember) {
+    const v = JSON.stringify({ owner: conf.owner, repo: conf.repo, branch: conf.branch, token: conf.token });
+    localStorage.removeItem(LS.gh); sessionStorage.removeItem(LS.gh);
+    (remember ? localStorage : sessionStorage).setItem(LS.gh, v);
+  }
+  function clearCreds() { localStorage.removeItem(LS.gh); sessionStorage.removeItem(LS.gh); }
   async function gh(path, opts = {}, conf = ghConf()) {
     const r = await fetch("https://api.github.com" + path, { ...opts, headers: { Accept: "application/vnd.github+json", Authorization: "Bearer " + conf.token, "X-GitHub-Api-Version": "2022-11-28", ...(opts.body ? { "Content-Type": "application/json" } : {}) } });
     if (!r.ok) { const t = await r.text(); const e = new Error(`GitHub ${r.status}: ${t.slice(0, 200)}`); e.status = r.status; throw e; }
     return r.status === 204 ? null : r.json();
-  }
-  function connectDialog() {
-    const c = ghConf();
-    const owner = h("input", { type: "text", value: c.owner }), repo = h("input", { type: "text", value: c.repo }), branch = h("input", { type: "text", value: c.branch }), token = h("input", { type: "text", value: c.token, placeholder: "github_pat_…", autocomplete: "off" });
-    const msg = h("p", { class: "f-hint" });
-    return ask({
-      title: "Connect to publish",
-      body: [
-        h("p", {}, "Publishing saves your changes into the website's GitHub project. This browser needs a key for that, once."),
-        h("ol", {},
-          h("li", {}, "Open ", h("a", { href: "https://github.com/settings/personal-access-tokens/new", target: "_blank", rel: "noopener" }, "GitHub → new access token"), " (sign in as the site owner)."),
-          h("li", {}, "Repository access: ", h("b", {}, "Only select repositories"), ` → ${c.repo || "the site's repository"}.`),
-          h("li", {}, "Permissions → Repository → ", h("b", {}, "Contents: Read and write"), ". Generate, copy, paste below.")),
-        h("div", { class: "row2" }, fld("Owner", owner), fld("Repository", repo)),
-        h("div", { class: "row2" }, fld("Branch", branch), fld("Access token", token)),
-        h("p", { class: "f-hint" }, "The key stays in this browser only. Don't connect on a shared computer."), msg],
-      ok: "Connect", cancel: "Cancel",
-      build: (f, okBtn) => {
-        okBtn.addEventListener("click", async (e) => {
-          e.preventDefault();
-          const conf = { owner: owner.value.trim(), repo: repo.value.trim(), branch: branch.value.trim() || "main", token: token.value.trim() };
-          msg.textContent = "Checking…"; msg.className = "f-hint";
-          try {
-            const r = await gh(`/repos/${conf.owner}/${conf.repo}`, {}, conf);
-            if (!r.permissions || !r.permissions.push) throw new Error("This key can read the project but not save to it. Give it “Contents: Read and write”.");
-            localStorage.setItem(LS.gh, JSON.stringify(conf));
-            $("#dlg").close("ok"); toast("Connected. You can publish now."); if (S.sel && S.sel.id === "settings") renderPanel();
-          } catch (err) { msg.className = "f-hint warn"; msg.textContent = err.status === 401 ? "That key didn't work. Check you copied all of it." : err.status === 404 ? "Couldn't find that repository with this key. Check the owner, name and repository access." : err.message; }
-        });
-      }
-    });
   }
   const utf8b64 = (str) => { const bytes = new TextEncoder().encode(str); let bin = ""; for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000)); return btoa(bin); };
   const b64utf8 = (b64) => new TextDecoder().decode(Uint8Array.from(atob(b64.replace(/\n/g, "")), (c) => c.charCodeAt(0)));
@@ -857,8 +840,8 @@
     const s = JSON.stringify(d); return [...S.pending.keys()].filter((p) => s.includes(JSON.stringify(p).slice(1, -1)));
   }
   async function publish() {
-    let conf = ghConf();
-    if (!conf.token) { const ok = await connectDialog(); if (!ok) return; conf = ghConf(); }
+    const conf = ghConf();
+    if (!conf.token) { signOut(false, "Please sign in again to publish."); return; }
     const list = summarize(S.base, S.draft);
     const files = usedPaths(S.draft);
     const go = await ask({
@@ -922,7 +905,7 @@
       watchLive();
     } catch (err) {
       try { dlg.close(); } catch (e) {}
-      await ask({ title: "Couldn't publish", body: [h("p", {}, err.status === 401 ? "The access key has expired or was removed. Connect again under Settings." : err.status === 403 || err.status === 404 ? "The access key can't save to this project. Check it has “Contents: Read and write” for the right repository." : "Something went wrong talking to GitHub. Your changes are safe in this browser. Try again in a minute."), h("p", { class: "f-hint" }, err.message)], ok: "OK", cancel: null });
+      await ask({ title: "Couldn't publish", body: [h("p", {}, err.status === 401 ? "Your access key has expired or was removed. Sign out and sign in with a new key." : err.status === 403 || err.status === 404 ? "The access key can't save to this project. Check it has “Contents: Read and write” for the right repository." : "Something went wrong talking to GitHub. Your changes are safe in this browser. Try again in a minute."), h("p", { class: "f-hint" }, err.message)], ok: "OK", cancel: null });
     }
   }
   function watchLive() {
@@ -964,5 +947,97 @@
   }
 
   window.BI_CMS = { S, summarize, publish, undo, redo };   // for tests
-  load().catch((e) => { console.error(e); toast("Couldn't load the site content: " + e.message, true); });
+  /* ---------- Sign-in gate ---------- */
+  const relTime = (iso) => { const m = Math.round((Date.now() - new Date(iso)) / 60000); return m < 1 ? "just now" : m < 60 ? `${m} min ago` : m < 1440 ? `${Math.round(m / 60)} h ago` : new Date(iso).toLocaleDateString([], { day: "numeric", month: "short", year: "numeric" }); };
+  async function loadActivity(ul) {
+    const c = ghConf();
+    try {
+      const list = await gh(`/repos/${c.owner}/${c.repo}/commits?sha=${c.branch}&per_page=8`);
+      ul.innerHTML = "";
+      list.forEach((x) => ul.append(h("li", {},
+        x.author && x.author.avatar_url ? h("img", { src: x.author.avatar_url + "&s=52", alt: "" }) : h("span"),
+        h("span", {}, h("b", {}, (x.author && x.author.login) || (x.commit.author && x.commit.author.name) || "Someone"), " ",
+          h("a", { href: x.html_url, target: "_blank", rel: "noopener" }, x.commit.message.split("\n")[0].replace(/^Site editor: /, "").slice(0, 90)),
+          h("span", { class: "when" }, relTime(x.commit.author.date))))));
+      if (!list.length) ul.append(h("li", {}, h("span"), h("span", { class: "f-hint" }, "No changes yet.")));
+    } catch (e) { ul.innerHTML = ""; ul.append(h("li", {}, h("span"), h("span", { class: "f-hint" }, "Couldn't load the history right now."))); }
+  }
+  async function verifyKey(conf) {
+    if (!conf.owner || !conf.repo) { const e = new Error("Missing project"); e.code = "project"; throw e; }
+    const repo = await gh(`/repos/${conf.owner}/${conf.repo}`, {}, conf);
+    if (!repo.permissions || !repo.permissions.push) { const e = new Error("read only"); e.code = "readonly"; throw e; }
+    let user = null; try { user = await gh("/user", {}, conf); } catch (e) {}
+    return user;
+  }
+  const gateMsg = (e) => e.code === "project" ? "Fill in the project settings below (owner and repository)."
+    : e.code === "readonly" ? "This key can see the website's project but can't change it. It needs “Contents: Read and write”."
+    : e.status === 401 ? "That key didn't work. It may be mistyped, expired or switched off."
+    : e.status === 404 ? "This key doesn't have access to the website's project. Check “Repository access” when creating it."
+    : e.status === 403 ? "GitHub refused this key (too many attempts or not allowed). Wait a minute and try again."
+    : "Couldn't reach GitHub. Check your internet connection and try again.";
+  function showGate(msg) {
+    const c = ghConf();
+    $("#app").hidden = true; $("#gate").hidden = false;
+    $("#gateChecking").hidden = true; $("#gateForm").hidden = false;
+    $("#gateOwner").value = c.owner; $("#gateRepo").value = c.repo; $("#gateBranch").value = c.branch;
+    $("#gateRepoName").textContent = c.repo || "the site's repository";
+    const err = $("#gateErr"); err.hidden = !msg; err.textContent = msg || "";
+    $("#gateKey").value = ""; setTimeout(() => $("#gateKey").focus(), 30);
+  }
+  let entered = false;
+  function enter(user) {
+    S.user = user;
+    $("#gate").hidden = true; $("#app").hidden = false;
+    $("#whoName").textContent = user ? (user.name || user.login) : "Signed in";
+    if (user && user.avatar_url) $("#whoAvatar").src = user.avatar_url + "&s=52"; else $("#whoAvatar").removeAttribute("src");
+    $("#who").title = user ? `Signed in as ${user.login}` : "Signed in";
+    if (!entered) { entered = true; load().catch((e) => { console.error(e); toast("Couldn't load the site content: " + e.message, true); }); }
+  }
+  async function signOut(askFirst = true, msg) {
+    let wipe = false;
+    if (askFirst) {
+      const cb = h("input", { type: "checkbox" });
+      const ok = await ask({ title: "Sign out?", body: [h("p", {}, "You'll need your access key to sign in again."),
+        h("label", { class: "check" }, cb, "Also delete my unpublished changes from this computer")], ok: "Sign out" });
+      if (!ok) return; wipe = cb.checked;
+    }
+    clearCreds();
+    if (wipe) { localStorage.removeItem(LS.draft); localStorage.removeItem(LS.meta); await idb.clear().catch(() => {}); }
+    // a full reload (not just a hash change) so nothing of the editor stays on screen
+    location.replace(location.pathname + "?signed-out=" + (msg ? encodeURIComponent(msg) : "1"));
+  }
+  $("#signOut").addEventListener("click", () => signOut());
+  $("#gateForm").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const conf = { owner: $("#gateOwner").value.trim(), repo: $("#gateRepo").value.trim(), branch: $("#gateBranch").value.trim() || "main", token: $("#gateKey").value.trim() };
+    if (!conf.token) return;
+    const btn = $("#gateBtn"); btn.disabled = true; btn.textContent = "Checking…"; $("#gateErr").hidden = true;
+    try {
+      const user = await verifyKey(conf);
+      saveCreds(conf, $("#gateRemember").checked);
+      enter(user);
+    } catch (err) { $("#gateErr").hidden = false; $("#gateErr").textContent = gateMsg(err); $("#gateKey").select(); }
+    btn.disabled = false; btn.textContent = "Sign in";
+  });
+  // Session-only sign-ins lock after 30 minutes without activity
+  let lastAct = Date.now();
+  ["mousemove", "keydown", "click", "scroll", "touchstart"].forEach((ev) => addEventListener(ev, () => { lastAct = Date.now(); }, { passive: true }));
+  setInterval(() => {
+    const c = ghConf();
+    if (entered && c.token && !c.remembered && Date.now() - lastAct > 30 * 60000) signOut(false, "Signed out after 30 minutes without activity. Your changes are saved; sign in to continue.");
+  }, 30000);
+  async function startGate() {
+    try { const r = await fetch("../projects.js?cms=" + Date.now(), { cache: "no-store" }); PUB = ((parseData(await r.text()).settings) || {}).publishing || {}; } catch (e) {}
+    const so = new URLSearchParams(location.search).get("signed-out");
+    const note = so && so !== "1" ? so : "";
+    if (so) history.replaceState(null, "", location.pathname);
+    const c = ghConf();
+    if (!c.token) return showGate(note);
+    try { enter(await verifyKey(c)); }
+    catch (e) {
+      if (e.status === 401 || e.status === 404 || e.code) { clearCreds(); return showGate(gateMsg(e) + " Please sign in again."); }
+      showGate(gateMsg(e));   // offline etc.: keep the saved key, let them retry
+    }
+  }
+  startGate();
 })();
