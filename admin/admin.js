@@ -54,9 +54,19 @@
     quotes: { name: "Client quotes", desc: "Shows once a quote is added" },
     launch: { name: "Launch band", desc: "Pitch + upcoming releases", dark: true },
     contact: { name: "Contact", desc: "Form, email, address" },
-    finder: { name: "Find your IP", desc: "60-second brief builder" }
+    finder: { name: "Find your IP", desc: "60-second brief builder", addon: "finder" }
   };
+  // Optional extras for the public site. All off by default, so the site looks as it always has until someone switches one on.
+  const ADDONS = [
+    ["finder", "Find your IP", "A 60-second quiz section before the launch band. Suggests types of IP and matching case studies, then fills in the contact form."],
+    ["planner", "Release planner", "A timeline in the launch band: pick a launch month, see when partner talks should start."],
+    ["share", "Copy link on case studies", "A “Copy link” button on each open case study. The shareable /work/ pages exist either way."],
+    ["booking", "Book a call button", "Next to the contact form and in the launch band. Needs a booking link in Settings."],
+    ["whatsapp", "WhatsApp button", "Next to the contact form, plus a small floating button. Needs a WhatsApp number in Settings."]
+  ];
+  const addonOn = (k) => !!((S.draft.settings || {}).addons || {})[k];
   const GLOBALS = {
+    addons: { name: "Add-ons", desc: "Optional extras, off until switched on" },
     pitches: { name: "Pitch pages", desc: "Personal pages for prospects" },
     header: { name: "Header & menu", desc: "Logo bar, menu, buttons" },
     footer: { name: "Footer", desc: "Bottom of every page" },
@@ -64,7 +74,7 @@
     history: { name: "History & restore", desc: "Go back to an earlier version" },
     settings: { name: "Settings", desc: "Form, booking, WhatsApp, analytics" }
   };
-  const TEXTLESS = new Set(["settings", "pitches", "insights", "history"]);
+  const TEXTLESS = new Set(["settings", "pitches", "insights", "history", "addons"]);
   const IPT = { tentpole: "Tentpole blockbusters", animated: "Animated & family films", games: "Mobile & console games", classic: "Classic brands & characters", streaming: "Streaming series", action: "Action & thriller films" };
   const INDUSTRIES = [["food", "Food & beverage"], ["tech", "Consumer tech"], ["lifestyle", "Fashion & lifestyle"], ["retail", "Travel & retail"], ["auto", "Automotive & energy"], ["other", "Something else"]];
   const AUDIENCES = [["family", "Families & kids"], ["genz", "Gen Z & students"], ["young", "Young professionals"], ["gamers", "Gamers"], ["mass", "Everyone"]];
@@ -130,7 +140,7 @@
   }
   function normalize(d) {
     d.text = d.text || {}; d.sections = d.sections || []; d.contact = d.contact || {}; d.backgrounds = d.backgrounds || {};
-    d.settings = d.settings || {}; d.settings.emailjs = d.settings.emailjs || {};
+    d.settings = d.settings || {}; d.settings.emailjs = d.settings.emailjs || {}; d.settings.addons = d.settings.addons || {};
     for (const id of Object.keys(SECTIONS)) if (!d.sections.find((s) => s.id === id)) {
       const at = d.sections.findIndex((s) => s.id === "launch");
       d.sections.splice(at > -1 ? at : d.sections.length, 0, { id, visible: true });
@@ -225,7 +235,10 @@
     if (!same(a.services, b.services)) out.push("Edited Services panel pictures/links");
     if (!same(a.backgrounds, b.backgrounds)) out.push("Changed a background picture");
     if (!same(a.contact, b.contact)) out.push("Edited contact details");
-    if (!same(a.settings, b.settings)) out.push("Changed settings");
+    const ao = (a.settings || {}).addons || {}, bo = (b.settings || {}).addons || {};
+    ADDONS.forEach(([k, n]) => { if (!!ao[k] !== !!bo[k]) out.push(`${bo[k] ? "Switched on" : "Switched off"} add-on: ${n}`); });
+    const noAddons = (x) => { const c = Object.assign({}, x || {}); delete c.addons; return c; };
+    if (!same(noAddons(a.settings), noAddons(b.settings))) out.push("Changed settings");
     return out;
   }
 
@@ -234,6 +247,12 @@
     const ol = $("#blocks"); ol.innerHTML = "";
     S.draft.sections.forEach((s, i) => {
       const info = SECTIONS[s.id]; if (!info) return;
+      if (info.addon && !addonOn(info.addon)) {
+        ol.append(h("li", { class: "block off locked", tabindex: 0, "data-id": s.id, "aria-label": `${info.name} (add-on, switched off)`, title: "Switch it on under Add-ons",
+          onclick: () => select("global", "addons"), onkeydown: (e) => { if (e.key === "Enter") select("global", "addons"); } },
+          h("span", { class: "grip" }, svg("eyeOff")), h("span", {}, h("span", { class: "b-name" }, info.name), h("span", { class: "b-desc" }, "Add-on, off. Switch on under Add-ons")), h("span")));
+        return;
+      }
       const off = s.visible === false;
       const li = h("li", {
         class: `block${info.dark ? " dark" : ""}${info.locked ? " locked" : ""}${off ? " off" : ""}${S.sel && S.sel.id === s.id ? " sel" : ""}`,
@@ -814,9 +833,9 @@
       fld("Team email template ID", textInput(() => ej.notifyTemplate, (v) => { ej.notifyTemplate = v.trim(); }, { placeholder: "template_…" })),
       fld("Confirmation template ID", textInput(() => ej.confirmTemplate, (v) => { ej.confirmTemplate = v.trim(); }, { placeholder: "template_…" }))));
     pb.append(h("div", { class: "group-title" }, "Book a call & WhatsApp"));
-    pb.append(fld("Booking link", textInput(() => st.booking, (v) => { st.booking = v.trim(); }, { type: "url", placeholder: "https://calendly.com/brandinfinity/30min" }), "A Calendly, Google Calendar or Microsoft Bookings link. Adds “Book a call” buttons; leave empty to hide them."));
+    pb.append(fld("Booking link", textInput(() => st.booking, (v) => { st.booking = v.trim(); }, { type: "url", placeholder: "https://calendly.com/brandinfinity/30min" }), "A Calendly, Google Calendar or Microsoft Bookings link. Used by the “Book a call” add-on (switch it on under Add-ons)."));
     pb.append(h("div", { class: "row2" },
-      fld("WhatsApp number", textInput(() => st.whatsapp, (v) => { st.whatsapp = v.trim(); }, { placeholder: "+65 9123 4567" }), "With country code. Empty hides WhatsApp."),
+      fld("WhatsApp number", textInput(() => st.whatsapp, (v) => { st.whatsapp = v.trim(); }, { placeholder: "+65 9123 4567" }), "With country code. Used by the WhatsApp add-on."),
       fld("WhatsApp first message", textInput(() => st.whatsappText, (v) => { st.whatsappText = v; }))));
     pb.append(h("div", { class: "group-title" }, "Enquiries sheet"));
     pb.append(fld("Google Sheet script address", textInput(() => st.sheetEndpoint, (v) => { st.sheetEndpoint = v.trim(); }, { type: "url", placeholder: "https://script.google.com/macros/s/…/exec" }), "Logs every enquiry as a row. Setup: integrations/ENQUIRIES-SHEET.md."));
@@ -842,6 +861,19 @@
   };
   // Header & footer have text only
   CONTENT.header = null; CONTENT.footer = null;
+  CONTENT.addons = (pb) => {
+    const st = S.draft.settings, ao = st.addons;
+    pb.append(h("p", { class: "p-note" }, "Extras for the public site. They're all off by default, so the site looks as it always has. Switch one on, check the preview, then Publish."));
+    ADDONS.forEach(([k, name, desc]) => {
+      const cb = h("input", { type: "checkbox", checked: !!ao[k] });
+      cb.addEventListener("change", () => { snapshot(); if (cb.checked) ao[k] = true; else delete ao[k]; changed({ rerenderPanel: true, blocks: k === "finder" }); toast(`${cb.checked ? "Switched on" : "Switched off"}: ${name}`); });
+      const missing = ao[k] && ((k === "booking" && !st.booking) || (k === "whatsapp" && !st.whatsapp));
+      pb.append(h("label", { class: "check", style: "align-items:flex-start;margin:0 0 12px" }, cb,
+        h("span", {}, h("b", {}, name), h("small", { class: "f-hint", style: "display:block" }, desc),
+          missing ? h("small", { class: "f-hint", style: "display:block;color:#b3261e" }, k === "booking" ? "No booking link yet: add it in Settings, or the button stays hidden." : "No WhatsApp number yet: add it in Settings, or the button stays hidden.") : null)));
+    });
+    pb.append(h("p", { class: "p-note" }, "Pitch pages, Insights, History and ✨ Translate are editor tools and don't change the public site."));
+  };
   delete CONTENT.header; delete CONTENT.footer;
 
   /* ---------- Pitch pages ---------- */

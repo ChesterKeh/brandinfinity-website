@@ -28,7 +28,8 @@ The screen has three parts:
 | Translate new English text | Add a translation key under **Settings → AI translation** (optional, kept on this computer only). Each text field then has a **✨ Translate** button, and each section has **✨ Translate them**. Get a native speaker to check important lines. |
 | Go back to an earlier version | **History & restore → Restore** on any earlier publish. It loads as a draft: check the preview, then Publish. |
 | See how the site is doing | **Insights**: visits, enquiries, the sections people read, the case studies they open and the “Find your IP” answers (needs GoatCounter, see `ANALYTICS.md`). |
-| Add a booking link or WhatsApp | **Settings → Book a call & WhatsApp**. The buttons appear next to the contact form and as a floating WhatsApp button. |
+| Switch on an optional extra | **Add-ons** (under “Everywhere on the site”). Find your IP, the release planner, Copy link on case studies, Book a call and WhatsApp are all **off by default**, so the site looks as it always has. Tick one, check the preview, then Publish. |
+| Add a booking link or WhatsApp | Put the link or number in **Settings → Book a call & WhatsApp**, then switch the button on under **Add-ons**. |
 | Log enquiries in a Google Sheet | **Settings → Enquiries sheet**. Setup: `integrations/ENQUIRIES-SHEET.md`. |
 | Tag a project for “Find your IP” | Open the project in **Our work → Content** and set its **Brand's industry** and **Audience**. The brief builder suggests matching case studies. |
 

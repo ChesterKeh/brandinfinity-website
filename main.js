@@ -16,6 +16,10 @@
   /* ---------- Content from projects.js (SITE_DATA): what the /admin editor manages ---------- */
   const D = window.SITE_DATA || {};
   const DEFAULT_ORDER = ["hero", "ip-strip", "work", "products", "about", "services", "partners", "quotes", "finder", "launch", "contact"];
+  // Optional add-ons (editor → Add-ons). Anything not switched on is taken out of the page.
+  const ADDONS = (D.settings && D.settings.addons) || {};
+  if (!ADDONS.finder) { const f = document.getElementById("finder"); if (f) f.remove(); }
+  if (!ADDONS.planner) { const p = document.getElementById("planner"); if (p) p.remove(); }
   (() => {
     const main = $("main");
     // Section order + visibility (hero always first)

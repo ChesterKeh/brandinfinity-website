@@ -11,6 +11,7 @@
   const T = (en) => I18N.t(en, en);
   const D = window.SITE_DATA || {};
   const ST = D.settings || {};
+  const ON = ST.addons || {}; // optional add-ons, all off unless switched on in the editor
   const slug = (p) => (p.brand + "-" + p.ip).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
   const track = (name) => { try { window.BI_ANALYTICS && window.BI_ANALYTICS.send(name); } catch (e) {} };
 
@@ -168,15 +169,16 @@
 
   /* ---------- Book a call + WhatsApp on the main site ---------- */
   function contactButtons() {
-    const wa = waLink();
+    const wa = ON.whatsapp ? waLink() : "";
+    const booking = ON.booking ? ST.booking : "";
     const info = $(".contact-info .contact-meta");
-    if (info && (ST.booking || wa)) {
+    if (info && (booking || wa)) {
       const row = document.createElement("div"); row.className = "talk-row";
-      row.innerHTML = `${ST.booking ? `<a class="btn btn-primary" href="${esc(ST.booking)}" target="_blank" rel="noopener" data-track="book-call">${CAL_ICON} <span data-i18n="Book a call">${esc(T("Book a call"))}</span></a>` : ""}${wa ? `<a class="btn talk-wa" href="${esc(wa)}" target="_blank" rel="noopener" data-track="whatsapp">${WA_ICON} WhatsApp</a>` : ""}`;
+      row.innerHTML = `${booking ? `<a class="btn btn-primary" href="${esc(booking)}" target="_blank" rel="noopener" data-track="book-call">${CAL_ICON} <span data-i18n="Book a call">${esc(T("Book a call"))}</span></a>` : ""}${wa ? `<a class="btn talk-wa" href="${esc(wa)}" target="_blank" rel="noopener" data-track="whatsapp">${WA_ICON} WhatsApp</a>` : ""}`;
       info.parentNode.insertBefore(row, info);
     }
     const band = $(".cta-band-btns");
-    if (band && ST.booking) band.insertAdjacentHTML("afterbegin", `<a class="btn btn-primary" href="${esc(ST.booking)}" target="_blank" rel="noopener" data-track="book-call-band">${CAL_ICON} <span data-i18n="Book a call">${esc(T("Book a call"))}</span></a>`);
+    if (band && booking) band.insertAdjacentHTML("afterbegin", `<a class="btn btn-primary" href="${esc(booking)}" target="_blank" rel="noopener" data-track="book-call-band">${CAL_ICON} <span data-i18n="Book a call">${esc(T("Book a call"))}</span></a>`);
     if (wa && $("#floatCta")) {
       const f = document.createElement("a"); f.className = "wa-float"; f.href = wa; f.target = "_blank"; f.rel = "noopener";
       f.setAttribute("aria-label", "WhatsApp"); f.setAttribute("data-track", "whatsapp-float"); f.innerHTML = WA_ICON;
@@ -188,7 +190,9 @@
 
   /* ---------- Copy link on case studies ---------- */
   function shareButton() {
-    const btn = $("#caseShare"); if (!btn) return;
+    const next = $("#casePrev"); if (!ON.share || !next || $("#caseShare")) return;
+    next.insertAdjacentHTML("beforebegin", '<button id="caseShare" data-i18n="Copy link">Copy link</button> · ');
+    const btn = $("#caseShare");
     btn.addEventListener("click", async () => {
       const m = location.hash.match(/^#project\/(.+)$/); if (!m) return;
       let base = (ST.siteUrl || "").trim(); if (base && !base.endsWith("/")) base += "/";

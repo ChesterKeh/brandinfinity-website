@@ -108,6 +108,7 @@ The editor also has pitch pages, Insights (GoatCounter numbers), History & resto
 
 ## Sales features
 
+- **All of these are optional add-ons, off by default** (`settings.addons` in `projects.js`: `finder`, `planner`, `share`, `booking`, `whatsapp`). Switch them on in the editor under **Add-ons**. With none switched on, the public site is the same as before they were added.
 - **Find your IP** (`#finder`, `features.js`): a four-question brief builder. It suggests IP types and matching case studies (using each project's `industry` / `audience` tags), then pre-fills the contact form.
 - **Release-window planner** (`#planner`): pick a launch month to see when the partnership conversation should start (ideally 9 months before launch, 6 at the latest).
 - **Shareable case studies**: `work/<slug>/index.html` redirects to the open case study and gives a proper link-preview card. Use **Copy link** in a case study. Regenerate them with `node tools/build-pages.js` after editing `projects.js` by hand (the editor does it automatically).
