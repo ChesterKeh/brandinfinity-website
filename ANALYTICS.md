@@ -24,6 +24,9 @@ Normal visitors never see the panel.
 1. Sign up at https://www.goatcounter.com and choose a code, e.g. `brandinfinity` (your dashboard becomes `brandinfinity.goatcounter.com`).
 2. Put the code in `projects.js`: `goatcounter: "brandinfinity"`.
 3. Publish. Visits and all the events above appear on the dashboard.
+4. Optional: to see the key numbers inside the site editor (**Insights**), create an API key in GoatCounter (Settings → API, tick only “Read statistics”) and paste it into the Insights panel. It is stored only in that browser.
+
+Other events: `finder/start`, `finder/done/<industry>/<audience>/<window>`, `finder/send`, `planner/<months>m`, `case-share/<slug>`, `pitch-open/<id>`, `enquiry-sent`.
 
 **Reading it:** the dashboard lists each event with a count.
 - **Section attention:** compare `time/services/30s` with `time/partners/30s` to see which section holds people.

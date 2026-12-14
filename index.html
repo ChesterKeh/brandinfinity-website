@@ -24,8 +24,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,300..900&family=Lexend:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=25">
-  <link rel="stylesheet" href="cinema.css?v=25">
+  <link rel="stylesheet" href="styles.css?v=27">
+  <link rel="stylesheet" href="cinema.css?v=27">
   <script>try{var lk=new URLSearchParams(location.search).get("look");if(lk==="cinema")document.documentElement.dataset.look="cinema"}catch(e){}</script>
 </head>
 <body>
@@ -270,6 +270,18 @@
     </div>
   </section>
 
+  <!-- FIND YOUR IP: 60-second brief builder -->
+  <section class="sec finder" id="finder">
+    <div class="wrap">
+      <header class="sec-head">
+        <p class="mono sec-kicker" data-i18n="finder.k">60-second brief</p>
+        <h2 class="sec-title" data-i18n="finder.t">Find your IP</h2>
+        <p class="sec-aside mono muted" data-i18n="finder.a">Four quick questions, instant ideas</p>
+      </header>
+      <div class="fd" id="finderRoot"></div>
+    </div>
+  </section>
+
   <!-- LAUNCH BAND: leads straight into the contact form -->
   <section class="cta-band grain" id="launch">
     <svg class="cta-rings" aria-hidden="true"><use href="#rings"/></svg>
@@ -291,6 +303,7 @@
       </div>
       <ul class="slate-list" id="slate"></ul>
     </div>
+    <div class="wrap planner" id="planner"></div>
   </section>
 
   <!-- 06 CONTACT: coming soon -->
@@ -313,6 +326,7 @@
         </div>
         <form class="form" id="form" novalidate>
           <label class="hp" aria-hidden="true">Leave this empty<input name="website" tabindex="-1" autocomplete="off"></label>
+          <input type="hidden" name="source" value="website">
           <label><span class="mono" data-i18n="form.name">Name</span><input name="name" required autocomplete="name"></label>
           <label><span class="mono" data-i18n="form.company">Company</span><input name="company" autocomplete="organization"></label>
           <label><span class="mono" data-i18n="form.email">Email</span><input name="email" type="email" required autocomplete="email"></label>
@@ -379,7 +393,7 @@
   <div class="case-bar mono">
     <button id="caseClose">← Close</button>
     <span id="caseNo"></span>
-    <div><button id="casePrev">Prev</button> / <button id="caseNext">Next</button></div>
+    <div><button id="caseShare" data-i18n="Copy link">Copy link</button> · <button id="casePrev">Prev</button> / <button id="caseNext">Next</button></div>
   </div>
   <div class="case-inner" id="caseInner"></div>
 </div>
@@ -398,9 +412,10 @@
   <div class="reel-dots" id="reelDots"></div>
 </div>
 
-<script src="projects.js?v=25"></script>
-<script src="i18n.js?v=25"></script>
-<script src="main.js?v=25"></script>
-<script src="analytics.js?v=25"></script>
+<script src="projects.js?v=27"></script>
+<script src="i18n.js?v=27"></script>
+<script src="main.js?v=27"></script>
+<script src="features.js?v=27"></script>
+<script src="analytics.js?v=27"></script>
 </body>
 </html>

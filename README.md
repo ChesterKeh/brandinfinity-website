@@ -103,3 +103,14 @@ Add `?look=cinema` to the address (e.g. `https://chesterkeh.github.io/brandinfin
 ## Site editor (/admin)
 
 `admin/` is a no-code editor: drag sections to reorder or hide them, click any text in the live preview to edit it (all 5 languages), and manage projects, products, partner logos, hero clips, quotes, contact details and settings with uploads. Publishing commits to this repository. All editable content lives in the JSON block in `projects.js` (`window.SITE_DATA`). See `ADMIN.md`.
+
+The editor also has pitch pages, Insights (GoatCounter numbers), History & restore, and optional one-click translation with Claude.
+
+## Sales features
+
+- **Find your IP** (`#finder`, `features.js`): a four-question brief builder. It suggests IP types and matching case studies (using each project's `industry` / `audience` tags), then pre-fills the contact form.
+- **Release-window planner** (`#planner`): pick a launch month to see when the partnership conversation should start (ideally 9 months before launch, 6 at the latest).
+- **Shareable case studies**: `work/<slug>/index.html` redirects to the open case study and gives a proper link-preview card. Use **Copy link** in a case study. Regenerate them with `node tools/build-pages.js` after editing `projects.js` by hand (the editor does it automatically).
+- **Pitch pages**: `for/<id>/` personal pages for prospects (`pitch.js`, `pitch.css`; data in `SITE_DATA.pitches`). They are hidden from search engines. Preview a pitch with `pitch.html?p=<id>&preview=draft`.
+- **Book a call / WhatsApp**: set `settings.booking` (Calendly, Google Calendar booking page…) and `settings.whatsapp` (number with country code).
+- **Enquiries → Google Sheet**: `integrations/` (Apps Script plus guide).

@@ -24,6 +24,13 @@ The screen has three parts:
 | Add a client quote | **Client quotes → Content**. The section appears as soon as one quote exists. |
 | Change email, LinkedIn, address | **Contact → Content**. |
 | Turn on enquiry emails / analytics | **Settings** (bottom left). |
+| Make a personal page for a prospect | **Pitch pages → Create a pitch page**. Add their name and logo, a short intro, your ideas, and tick the case studies to show. **Copy link** and send it after you publish. The page is hidden from Google and can expire on a date you choose. |
+| Translate new English text | Add a translation key under **Settings → AI translation** (optional, kept on this computer only). Each text field then has a **✨ Translate** button, and each section has **✨ Translate them**. Get a native speaker to check important lines. |
+| Go back to an earlier version | **History & restore → Restore** on any earlier publish. It loads as a draft: check the preview, then Publish. |
+| See how the site is doing | **Insights**: visits, enquiries, the sections people read, the case studies they open and the “Find your IP” answers (needs GoatCounter, see `ANALYTICS.md`). |
+| Add a booking link or WhatsApp | **Settings → Book a call & WhatsApp**. The buttons appear next to the contact form and as a floating WhatsApp button. |
+| Log enquiries in a Google Sheet | **Settings → Enquiries sheet**. Setup: `integrations/ENQUIRIES-SHEET.md`. |
+| Tag a project for “Find your IP” | Open the project in **Our work → Content** and set its **Brand's industry** and **Audience**. The brief builder suggests matching case studies. |
 
 **Pictures** are resized automatically (a 5 MB photo becomes ~200 KB), so the site stays fast.
 **Videos** should be MP4, ideally under 15 MB.
@@ -66,4 +73,12 @@ can't even see the sign-in page. Cloudflare has a free tier for small teams (che
 - Two people editing at the same time: whoever publishes second is warned before overwriting the other's changes.
 - The Wix version shows the same site, so publishing here updates it too.
 - The Netlify upload package (`tools/make-deploy.py`) is separate: rebuild and re-upload it if you use that host.
-- Everything is in version history on GitHub, so any published change can be rolled back.
+- Every publish is kept. **History & restore** brings back any earlier version, and GitHub keeps the full history too.
+- Publishing also rebuilds the shareable pages: `/work/<project>/` for each case study (with a proper preview card when pasted into WhatsApp or LinkedIn) and `/for/<prospect>/` for each pitch page. Pages for deleted projects or pitches are removed.
+
+## Keys kept in your browser only
+
+The translation key (Anthropic) and the GoatCounter key are saved only in the browser you enter them in. They are never published to the website. Anyone using that browser profile can use them, so add them only on your own computer.
+
+- **AI translation** uses Claude through your own Anthropic API key (console.anthropic.com → API keys). Set a monthly spend limit there. Translating a typical section costs a few US cents. If a request is declined, it is automatically retried on another model.
+- **Insights** uses a GoatCounter API key with “Read statistics” only. If the numbers don't load, the dashboard link always works.

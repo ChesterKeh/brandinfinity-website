@@ -44,6 +44,10 @@ window.SITE_DATA = /*DATA-START*/{
       "visible": true
     },
     {
+      "id": "finder",
+      "visible": true
+    },
+    {
       "id": "launch",
       "visible": true
     },
@@ -180,7 +184,12 @@ window.SITE_DATA = /*DATA-START*/{
       ],
       "video": "assets/video/realme-superhero.mp4",
       "carouselVideo": false,
-      "featured": true
+      "featured": true,
+      "industry": "tech",
+      "audience": [
+        "genz",
+        "young"
+      ]
     },
     {
       "brand": "Roborock",
@@ -200,7 +209,11 @@ window.SITE_DATA = /*DATA-START*/{
         "assets/work/roborock-garfield-endcard.webp"
       ],
       "video": "assets/video/roborock-garfield.mp4",
-      "cover": "assets/work/roborock-garfield-2.webp"
+      "cover": "assets/work/roborock-garfield-2.webp",
+      "industry": "tech",
+      "audience": [
+        "family"
+      ]
     },
     {
       "brand": "Heinemann",
@@ -218,7 +231,12 @@ window.SITE_DATA = /*DATA-START*/{
         "assets/work/monopoly-poster.webp"
       ],
       "video": "assets/video/heinemann-monopoly.mp4",
-      "featured": true
+      "featured": true,
+      "industry": "retail",
+      "audience": [
+        "family",
+        "mass"
+      ]
     },
     {
       "brand": "Anker",
@@ -234,6 +252,11 @@ window.SITE_DATA = /*DATA-START*/{
       "images": [
         "assets/work/anker-transformers-2.webp",
         "assets/work/anker-transformers.webp"
+      ],
+      "industry": "tech",
+      "audience": [
+        "gamers",
+        "genz"
       ]
     },
     {
@@ -248,6 +271,10 @@ window.SITE_DATA = /*DATA-START*/{
       ],
       "images": [
         "assets/work/tumi-bullet-train.webp"
+      ],
+      "industry": "lifestyle",
+      "audience": [
+        "young"
       ]
     },
     {
@@ -263,6 +290,11 @@ window.SITE_DATA = /*DATA-START*/{
       ],
       "images": [
         "assets/work/onitsuka-cinderella.webp"
+      ],
+      "industry": "lifestyle",
+      "audience": [
+        "young",
+        "genz"
       ]
     },
     {
@@ -277,6 +309,10 @@ window.SITE_DATA = /*DATA-START*/{
       ],
       "images": [
         "assets/work/msi-venom.webp"
+      ],
+      "industry": "tech",
+      "audience": [
+        "gamers"
       ]
     },
     {
@@ -291,6 +327,11 @@ window.SITE_DATA = /*DATA-START*/{
       ],
       "images": [
         "assets/work/zotac-spiderverse.webp"
+      ],
+      "industry": "tech",
+      "audience": [
+        "gamers",
+        "genz"
       ]
     },
     {
@@ -305,6 +346,10 @@ window.SITE_DATA = /*DATA-START*/{
       ],
       "images": [
         "assets/work/lenovo-madameweb.webp"
+      ],
+      "industry": "tech",
+      "audience": [
+        "young"
       ]
     },
     {
@@ -319,6 +364,11 @@ window.SITE_DATA = /*DATA-START*/{
       ],
       "images": [
         "assets/work/dunkin-spiderman.webp"
+      ],
+      "industry": "food",
+      "audience": [
+        "family",
+        "genz"
       ]
     },
     {
@@ -334,6 +384,10 @@ window.SITE_DATA = /*DATA-START*/{
       ],
       "images": [
         "assets/work/vitakraft-superpets.webp"
+      ],
+      "industry": "food",
+      "audience": [
+        "family"
       ]
     },
     {
@@ -349,6 +403,11 @@ window.SITE_DATA = /*DATA-START*/{
       "images": [
         "assets/work/5hour-spiderverse.webp",
         "assets/work/5hour-venom.webp"
+      ],
+      "industry": "food",
+      "audience": [
+        "genz",
+        "young"
       ]
     },
     {
@@ -365,6 +424,11 @@ window.SITE_DATA = /*DATA-START*/{
       "images": [
         "assets/work/tictac-mlbb-2.webp",
         "assets/work/tictac-mlbb.webp"
+      ],
+      "industry": "food",
+      "audience": [
+        "genz",
+        "gamers"
       ]
     },
     {
@@ -381,6 +445,11 @@ window.SITE_DATA = /*DATA-START*/{
         "assets/work/bridgestone-race.webp",
         "assets/work/bridgestone-controller.webp",
         "assets/work/bridgestone-suits.webp"
+      ],
+      "industry": "auto",
+      "audience": [
+        "gamers",
+        "young"
       ]
     }
   ],
@@ -699,8 +768,15 @@ window.SITE_DATA = /*DATA-START*/{
       "owner": "chesterkeh",
       "repo": "brandinfinity-website",
       "branch": "main"
-    }
-  }
+    },
+    "siteUrl": "https://chesterkeh.github.io/brandinfinity-website/",
+    "booking": "",
+    "whatsapp": "",
+    "whatsappText": "Hi Brand Infinity, I'd like to talk about a brand partnership.",
+    "sheetEndpoint": "",
+    "sheetUrl": ""
+  },
+  "pitches": []
 }/*DATA-END*/;
 
 // Draft preview from the editor (only with ?preview=draft, only in that browser)
@@ -716,3 +792,4 @@ window.PRODUCTS = window.SITE_DATA.products || [];
 window.SLATE = window.SITE_DATA.slate || [];
 window.TESTIMONIALS = window.SITE_DATA.testimonials || [];
 window.SITE = window.SITE_DATA.settings || {};
+window.PITCHES = window.SITE_DATA.pitches || [];

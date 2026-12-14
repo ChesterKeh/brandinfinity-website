@@ -53,13 +53,21 @@
     partners: { name: "Partners", desc: "Logos grouped by sector" },
     quotes: { name: "Client quotes", desc: "Shows once a quote is added" },
     launch: { name: "Launch band", desc: "Pitch + upcoming releases", dark: true },
-    contact: { name: "Contact", desc: "Form, email, address" }
+    contact: { name: "Contact", desc: "Form, email, address" },
+    finder: { name: "Find your IP", desc: "60-second brief builder" }
   };
   const GLOBALS = {
+    pitches: { name: "Pitch pages", desc: "Personal pages for prospects" },
     header: { name: "Header & menu", desc: "Logo bar, menu, buttons" },
     footer: { name: "Footer", desc: "Bottom of every page" },
-    settings: { name: "Settings", desc: "Form emails, analytics, publishing" }
+    insights: { name: "Insights", desc: "Visits, clicks, what people read" },
+    history: { name: "History & restore", desc: "Go back to an earlier version" },
+    settings: { name: "Settings", desc: "Form, booking, WhatsApp, analytics" }
   };
+  const TEXTLESS = new Set(["settings", "pitches", "insights", "history"]);
+  const IPT = { tentpole: "Tentpole blockbusters", animated: "Animated & family films", games: "Mobile & console games", classic: "Classic brands & characters", streaming: "Streaming series", action: "Action & thriller films" };
+  const INDUSTRIES = [["food", "Food & beverage"], ["tech", "Consumer tech"], ["lifestyle", "Fashion & lifestyle"], ["retail", "Travel & retail"], ["auto", "Automotive & energy"], ["other", "Something else"]];
+  const AUDIENCES = [["family", "Families & kids"], ["genz", "Gen Z & students"], ["young", "Young professionals"], ["gamers", "Gamers"], ["mass", "Everyone"]];
   const LANGS = [["en", "EN"], ["th", "TH"], ["zh", "ZH"], ["ko", "KO"], ["ja", "JA"]];
   const LANG_NAMES = { en: "English", th: "Thai", zh: "Chinese", ko: "Korean", ja: "Japanese" };
   const CATS = [["film", "Film"], ["licensing", "Licensing"], ["gaming", "Gaming"], ["streaming", "Streaming"]];
@@ -69,7 +77,8 @@
     base: null, baseHash: "", draft: null, history: [], future: [], lastGroup: "", lastGroupAt: 0,
     sel: null, tab: "text", textMap: {}, pending: new Map(), lang: "en", openItem: null
   };
-  const LS = { draft: "bi-cms-draft", meta: "bi-cms-meta", gh: "bi-cms-github" };
+  const LS = { draft: "bi-cms-draft", meta: "bi-cms-meta", gh: "bi-cms-github", ai: "bi-cms-ai", gc: "bi-cms-goatcounter" };
+  const aiKey = () => { try { return localStorage.getItem("bi-cms-ai") || ""; } catch (e) { return ""; } };
 
   /* ---------- Pending uploads (IndexedDB) ---------- */
   const idb = (() => {
@@ -122,9 +131,12 @@
   function normalize(d) {
     d.text = d.text || {}; d.sections = d.sections || []; d.contact = d.contact || {}; d.backgrounds = d.backgrounds || {};
     d.settings = d.settings || {}; d.settings.emailjs = d.settings.emailjs || {};
-    for (const id of Object.keys(SECTIONS)) if (!d.sections.find((s) => s.id === id)) d.sections.push({ id, visible: true });
+    for (const id of Object.keys(SECTIONS)) if (!d.sections.find((s) => s.id === id)) {
+      const at = d.sections.findIndex((s) => s.id === "launch");
+      d.sections.splice(at > -1 ? at : d.sections.length, 0, { id, visible: true });
+    }
     const hero = d.sections.findIndex((s) => s.id === "hero"); if (hero > 0) d.sections.unshift(d.sections.splice(hero, 1)[0]);
-    ["projects", "products", "partnerGroups", "slate", "testimonials", "ticker", "trusted", "services", "hero"].forEach((k) => { if (!Array.isArray(d[k])) d[k] = []; });
+    ["projects", "products", "partnerGroups", "slate", "testimonials", "ticker", "trusted", "services", "hero", "pitches"].forEach((k) => { if (!Array.isArray(d[k])) d[k] = []; });
   }
 
   /* ---------- Draft, history, status ---------- */
@@ -205,6 +217,7 @@
     listDiff("product", a.products, b.products, (p) => p.label);
     listDiff("quote", a.testimonials, b.testimonials, (q) => q.name || q.quote.slice(0, 30));
     listDiff("upcoming release", a.slate, b.slate, (q) => q.kind);
+    listDiff("pitch page", a.pitches || [], b.pitches || [], (q) => q.brand || "untitled");
     if (!same(a.partnerGroups, b.partnerGroups)) out.push("Edited partner logos");
     if (!same(a.trusted, b.trusted)) out.push("Edited “Trusted by the studios” logos");
     if (!same(a.hero, b.hero)) out.push("Edited hero background clips");
@@ -283,7 +296,16 @@
     const d = fdoc(); if (keepScroll && d && d.defaultView) scrollMemo = d.defaultView.scrollY;
     try { localStorage.setItem("bi-lang", S.lang); } catch (e) {}
     $("#frameWrap").classList.add("loading");
-    frame().src = "../?preview=draft&cms=1&t=" + Date.now();
+    frame().src = previewSrc() + "&t=" + Date.now();
+  }
+  function previewSrc() {
+    if (S.sel && S.sel.id === "pitches") {
+      const pts = S.draft.pitches || [];
+      const i = S.openItem && S.openItem.startsWith("pitch:") ? +S.openItem.split(":")[1] : 0;
+      const pt = pts[i] || pts[0];
+      if (pt) return "../pitch.html?preview=draft&cms=1&p=" + encodeURIComponent(window.BI_PAGEGEN.pitchId(pt.id || pt.brand));
+    }
+    return "../?preview=draft&cms=1";
   }
   frame().addEventListener("load", () => {
     const d = fdoc(); if (!d || !d.body || frame().src === "about:blank") return;
@@ -302,6 +324,7 @@
     d.querySelectorAll("[data-hidden-by-editor]").forEach((el) => { el.hidden = false; el.setAttribute("data-cms-hidden", ""); });
     swapPending(d);
     new w.MutationObserver(() => swapPending(d)).observe(d.body, { subtree: true, childList: true });
+    if (/pitch\.html$/.test(w.location.pathname)) { w.scrollTo(0, 0); return; }  // pitch preview: view only
     collectText(d);
     d.addEventListener("click", onPreviewClick, true);
     if (scrollMemo) w.scrollTo(0, scrollMemo);
@@ -402,9 +425,11 @@
 
   /* ---------- Selecting something ---------- */
   function select(type, id, opts = {}) {
-    if (!S.sel || S.sel.id !== id) { S.openItem = null; S.tab = opts.tab || (type === "global" && id === "settings" ? "content" : "text"); }
+    const wasPitch = !!(S.sel && S.sel.id === "pitches");
+    if (!S.sel || S.sel.id !== id) { S.openItem = null; S.tab = opts.tab || (type === "global" && TEXTLESS.has(id) ? "content" : "text"); }
     if (opts.tab) S.tab = opts.tab;
     S.sel = { type, id };
+    if (wasPitch !== (id === "pitches")) loadPreview();
     renderBlocks(); renderPanel(opts.focusKey);
     $("#app").classList.add("panel-open");
     if (!opts.noScroll && id !== "settings") scrollPreviewTo(id);
@@ -417,14 +442,14 @@
     if (!S.sel) { body.hidden = true; $("#panelEmpty").hidden = false; return; }
     $("#panelEmpty").hidden = true; body.hidden = false;
     const id = S.sel.id, info = SECTIONS[id] || GLOBALS[id];
-    const hasText = id !== "settings";
+    const hasText = !TEXTLESS.has(id);
     const hasContent = !!CONTENT[id];
     if (!hasText) S.tab = "content"; if (!hasContent) S.tab = "text";
     const scrollTop = $("#panel").scrollTop;
     body.innerHTML = "";
     const tabs = h("div", { class: "tabs", role: "tablist" },
       hasText && h("button", { class: S.tab === "text" ? "on" : "", role: "tab", onclick: () => { S.tab = "text"; renderPanel(); } }, "Text"),
-      hasContent && h("button", { class: S.tab === "content" ? "on" : "", role: "tab", onclick: () => { S.tab = "content"; renderPanel(); } }, id === "settings" ? "Settings" : "Content"));
+      hasContent && h("button", { class: S.tab === "content" ? "on" : "", role: "tab", onclick: () => { S.tab = "content"; renderPanel(); } }, TEXTLESS.has(id) ? info.name : "Content"));
     const sec = S.draft.sections.find((s) => s.id === id);
     body.append(h("div", { class: "p-head" },
       h("h2", {}, info.name, sec && sec.visible === false ? h("span", { class: "badge" }, "Hidden") : null),
@@ -441,6 +466,12 @@
     const fields = S.textMap[id] || [];
     if (!fields.length) { pb.append(h("p", { class: "p-note" }, "The preview is still loading, or this part has no editable text.")); return; }
     if (id === "hero") pb.append(h("p", { class: "p-note" }, "The headline is built from pieces so the four keywords can light up. Edit each piece below."));
+    if (aiKey()) {
+      const todo = fields.filter((f) => tget(f.key, "en") != null || LANGS.some(([l]) => l !== "en" && f.defs[l] == null && tget(f.key, l) == null));
+      pb.append(h("div", { class: "p-note", style: "display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap" },
+        h("span", {}, todo.length ? `${todo.length} field${todo.length > 1 ? "s" : ""} here have English changes or missing translations.` : "All text here is translated."),
+        todo.length ? h("button", { type: "button", class: "btn2", onclick: (e) => aiTranslate(todo, e.target) }, "✨ Translate them") : null));
+    }
     let focusEl = null;
     for (const f of fields) {
       const fe = textField(f); pb.append(fe);
@@ -474,10 +505,11 @@
         $$(".langs button", wrap).forEach((b, i) => b.classList.toggle("has", tget(f.key, LANGS[i][0]) != null));
         hint.hidden = !(lang === "en" && tget(f.key, "en") != null && LANGS.some(([l]) => l !== "en" && f.defs[l] != null && tget(f.key, l) == null));
       });
+      const tr = aiKey() ? h("button", { type: "button", class: "mini", title: "Translate this English text into Thai, Chinese, Korean and Japanese", onclick: (e) => aiTranslate([f], e.target) }, "✨ Translate") : null;
       const reset = h("button", { type: "button", class: "mini", hidden: cur == null, title: "Go back to the original wording", onclick: () => { snapshot(); tset(f.key, lang, ""); changed({ reload: false }); livePatch(f, lang, f.defs[lang] != null ? f.defs[lang] : f.defs.en); draw(); } }, "Reset");
       const hint = h("p", { class: "f-hint warn", hidden: !(lang === "en" && cur != null && LANGS.some(([l]) => l !== "en" && f.defs[l] != null && tget(f.key, l) == null)) }, "The other languages still use the old translation. Check the language tabs above.");
       put(wrap,
-        h("div", { class: "f-top" }, h("span", { class: "f-label" }, f.kind, f.count > 1 ? h("small", {}, `· used in ${f.count} places`) : null), h("span", { class: "f-actions" }, reset, langs)),
+        h("div", { class: "f-top" }, h("span", { class: "f-label" }, f.kind, f.count > 1 ? h("small", {}, `· used in ${f.count} places`) : null), h("span", { class: "f-actions" }, tr, reset, langs)),
         input,
         lang !== "en" && f.defs[lang] == null && cur == null ? h("p", { class: "f-hint" }, "No translation yet. Visitors in this language see the English text.") : null,
         hint);
@@ -655,6 +687,9 @@
             fld("Brand", textInput(() => p.brand, (v) => { S.draft.products.forEach((d) => { if (d.project === p.brand) d.project = v; }); p.brand = v; renamed(); }, { group: "brand" + oldBrand })),
             fld("IP / film / game", textInput(() => p.ip, (v) => { p.ip = v; renamed(); }, { group: "ip" + oldBrand }))),
           fld("Category", select2(CATS, () => p.category, (v) => { p.category = v; })),
+          h("div", { class: "row2" },
+            fld("Brand's industry", select2(INDUSTRIES, () => p.industry || "other", (v) => { p.industry = v; }), "Used by “Find your IP” to suggest this project."),
+            fld("Audience", h("div", { style: "display:grid;gap:4px" }, AUDIENCES.map(([k, n]) => toggle(n, () => (p.audience || []).includes(k), (v) => { p.audience = (p.audience || []).filter((x) => x !== k); if (v) p.audience.push(k); }))))),
           fld("Short description", textInput(() => p.summary, (v) => { p.summary = v; }, { long: true, rows: 3, label: "sum" })),
           fld("Scope tags", chipsInput(p.tags, "e.g. Product placement, then Enter")),
           fld("Where it shows", h("div", { style: "display:grid;gap:8px" },
@@ -778,6 +813,22 @@
     pb.append(h("div", { class: "row2" },
       fld("Team email template ID", textInput(() => ej.notifyTemplate, (v) => { ej.notifyTemplate = v.trim(); }, { placeholder: "template_…" })),
       fld("Confirmation template ID", textInput(() => ej.confirmTemplate, (v) => { ej.confirmTemplate = v.trim(); }, { placeholder: "template_…" }))));
+    pb.append(h("div", { class: "group-title" }, "Book a call & WhatsApp"));
+    pb.append(fld("Booking link", textInput(() => st.booking, (v) => { st.booking = v.trim(); }, { type: "url", placeholder: "https://calendly.com/brandinfinity/30min" }), "A Calendly, Google Calendar or Microsoft Bookings link. Adds “Book a call” buttons; leave empty to hide them."));
+    pb.append(h("div", { class: "row2" },
+      fld("WhatsApp number", textInput(() => st.whatsapp, (v) => { st.whatsapp = v.trim(); }, { placeholder: "+65 9123 4567" }), "With country code. Empty hides WhatsApp."),
+      fld("WhatsApp first message", textInput(() => st.whatsappText, (v) => { st.whatsappText = v; }))));
+    pb.append(h("div", { class: "group-title" }, "Enquiries sheet"));
+    pb.append(fld("Google Sheet script address", textInput(() => st.sheetEndpoint, (v) => { st.sheetEndpoint = v.trim(); }, { type: "url", placeholder: "https://script.google.com/macros/s/…/exec" }), "Logs every enquiry as a row. Setup: integrations/ENQUIRIES-SHEET.md."));
+    pb.append(fld("Sheet link for the team (optional)", textInput(() => st.sheetUrl, (v) => { st.sheetUrl = v.trim(); }, { type: "url", placeholder: "https://docs.google.com/spreadsheets/…" })));
+    pb.append(h("div", { class: "group-title" }, "Website address"));
+    pb.append(fld("Public address of the site", textInput(() => st.siteUrl, (v) => { st.siteUrl = v.trim(); }, { type: "url" }), "Used for shareable links and link previews. Change it when the site moves to brandinfinity.sg."));
+    pb.append(h("div", { class: "group-title" }, "AI translation (this computer only)"));
+    const aiIn = h("input", { type: "password", placeholder: "sk-ant-…", value: aiKey(), autocomplete: "off" });
+    pb.append(fld("Anthropic API key", aiIn, "Adds ✨ Translate buttons to text fields. Stored only in this browser, never published. Use a key from a workspace with a monthly spend limit."));
+    pb.append(h("div", { style: "display:flex;gap:8px;flex-wrap:wrap" },
+      h("button", { type: "button", class: "btn2", onclick: () => { const v = aiIn.value.trim(); if (v) localStorage.setItem(LS.ai, v); else localStorage.removeItem(LS.ai); toast(v ? "Translation key saved in this browser" : "Translation key removed"); renderPanel(); } }, "Save key"),
+      aiKey() ? h("button", { type: "button", class: "btn2", onclick: () => { localStorage.removeItem(LS.ai); toast("Translation key removed"); renderPanel(); } }, "Remove key") : null));
     pb.append(h("div", { class: "group-title" }, "Visitor analytics"));
     pb.append(fld("GoatCounter code", textInput(() => st.goatcounter, (v) => { st.goatcounter = v.trim(); }, { placeholder: "brandinfinity" }), "The part before .goatcounter.com. See ANALYTICS.md."));
     pb.append(fld("Microsoft Clarity project ID", textInput(() => st.clarity, (v) => { st.clarity = v.trim(); }), "Optional: heatmaps and replays. Needs a cookie notice on the live domain."));
@@ -792,6 +843,175 @@
   // Header & footer have text only
   CONTENT.header = null; CONTENT.footer = null;
   delete CONTENT.header; delete CONTENT.footer;
+
+  /* ---------- Pitch pages ---------- */
+  const pitchUrl = (pt) => { let u = (S.draft.settings.siteUrl || "").trim(); if (u && !u.endsWith("/")) u += "/"; return `${u}for/${window.BI_PAGEGEN.pitchId(pt.id || pt.brand)}/`; };
+  const publishedPitch = (pt) => (S.base.pitches || []).some((x) => window.BI_PAGEGEN.pitchId(x.id || x.brand) === window.BI_PAGEGEN.pitchId(pt.id || pt.brand));
+  CONTENT.pitches = (pb) => {
+    pb.append(h("p", { class: "p-note" }, "A personal page for one prospect: their name and logo, ideas for them, hand-picked case studies and a way to book a call. Send them the link instead of a generic deck. Pages are unlisted (hidden from Google) and can expire."));
+    const pts = S.draft.pitches;
+    pb.append(listEditor(pts, { key: "pitch", noun: "pitch page", addLabel: "Create a pitch page", logo: true,
+      title: (pt) => `Brand Infinity × ${pt.brand || "…"}`, sub: (pt) => `/for/${window.BI_PAGEGEN.pitchId(pt.id || pt.brand)}/${pt.expires ? ` · until ${pt.expires}` : ""}${publishedPitch(pt) ? "" : " · not published yet"}`,
+      thumb: (pt) => pt.logo,
+      make: () => { const d = new Date(); d.setMonth(d.getMonth() + 3); return { id: "", brand: "New prospect", logo: "", tagline: "", intro: "", ipTypes: ["tentpole"], ideas: [], projects: S.draft.projects.filter((p) => p.highlight).slice(0, 3).map(projSlug), contact: { name: (S.user && (S.user.name || S.user.login)) || "", role: "", email: S.draft.contact.email || "" }, expires: d.toISOString().slice(0, 10) }; },
+      body: (pt, i) => {
+        pt.contact = pt.contact || {}; pt.ideas = pt.ideas || []; pt.ipTypes = pt.ipTypes || []; pt.projects = pt.projects || [];
+        // keep the preview on the pitch being edited
+        if (S.previewPitch !== i) { S.previewPitch = i; setTimeout(() => loadPreview(), 0); }
+        const link = pitchUrl(pt);
+        return [
+          h("div", { class: "row2" },
+            fld("Prospect (brand name)", textInput(() => pt.brand, (v) => { pt.brand = v; }, { group: "pb" + i })),
+            fld("Page address", textInput(() => pt.id, (v) => { pt.id = window.BI_PAGEGEN.pitchId(v); }, { placeholder: window.BI_PAGEGEN.pitchId(pt.brand), group: "pid" + i }), `…/for/${window.BI_PAGEGEN.pitchId(pt.id || pt.brand)}/`)),
+          h("div", { style: "display:flex;gap:8px;flex-wrap:wrap;align-items:center" },
+            h("button", { type: "button", class: "btn2", onclick: async () => { try { await navigator.clipboard.writeText(link); toast("Link copied"); } catch (e) { toast(link); } } }, "Copy link"),
+            h("a", { class: "btn2", style: "display:inline-flex;align-items:center;text-decoration:none;color:inherit", href: `../pitch.html?preview=draft&p=${encodeURIComponent(window.BI_PAGEGEN.pitchId(pt.id || pt.brand))}`, target: "_blank", rel: "noopener" }, "Open preview"),
+            h("span", { class: "f-hint" }, publishedPitch(pt) ? "Live at this link." : "The link works once you press Publish.")),
+          mediaPicker({ label: "Their logo (optional)", logo: true, allowClear: true, get: () => pt.logo, set: (v) => { pt.logo = v; } }),
+          fld("Small line above the title", textInput(() => pt.tagline, (v) => { pt.tagline = v; }, { placeholder: `A few ideas for ${pt.brand}` })),
+          fld("Personal intro", textInput(() => pt.intro, (v) => { pt.intro = v; }, { long: true, rows: 4, placeholder: `We help brands like ${pt.brand} step into the world's biggest stories…` }), "Two or three sentences in your own words: why them, why now."),
+          fld("Types of IP to suggest", h("div", { style: "display:grid;gap:4px" }, Object.entries(IPT).map(([k, n]) => toggle(n, () => pt.ipTypes.includes(k), (v) => { pt.ipTypes = pt.ipTypes.filter((x) => x !== k); if (v) pt.ipTypes.push(k); })))),
+          fld("Your own ideas (optional)", ideasEditor(pt.ideas), "E.g. “GrabFood × summer blockbuster: limited packaging and in-app hunts in release week.”"),
+          fld("Case studies to show", h("div", { style: "display:grid;gap:4px;max-height:220px;overflow:auto" }, S.draft.projects.map((p) => toggle(`${p.brand} × ${p.ip}`, () => pt.projects.includes(projSlug(p)), (v) => { const sl = projSlug(p); pt.projects = pt.projects.filter((x) => x !== sl); if (v) pt.projects.push(sl); })))),
+          mediaPicker({ label: "Big background picture (optional)", allowClear: true, get: () => pt.heroImage || "", set: (v) => { pt.heroImage = v; }, hint: "Defaults to the first case study's picture." }),
+          h("div", { class: "row2" },
+            fld("From (name)", textInput(() => pt.contact.name, (v) => { pt.contact.name = v; })),
+            fld("Role", textInput(() => pt.contact.role, (v) => { pt.contact.role = v; }))),
+          h("div", { class: "row2" },
+            fld("Reply email", textInput(() => pt.contact.email, (v) => { pt.contact.email = v.trim(); }, { type: "email" })),
+            fld("Available until", (() => { const el = h("input", { type: "date", class: "in", value: pt.expires || "" }); el.style.cssText = "border:1px solid var(--line-2);border-radius:8px;padding:8px 10px"; el.addEventListener("change", () => { snapshot(); pt.expires = el.value; changed({ rerenderPanel: true }); }); return el; })(), "After this date the page says it has expired."))
+        ];
+      } }));
+    if (!pts.length) pb.append(h("p", { class: "f-hint" }, "No pitch pages yet."));
+  };
+  function ideasEditor(arr) {
+    const box = h("div", { class: "pairs" });
+    arr.forEach((r, i) => box.append(h("div", { class: "pair", style: "grid-template-columns:1fr 1.4fr 26px" },
+      textInput(() => r.title, (v) => { r.title = v; }, { placeholder: "Idea", group: "it" + i }),
+      textInput(() => r.text, (v) => { r.text = v; }, { placeholder: "One line on how it works", group: "ix" + i }),
+      h("button", { type: "button", class: "mini danger", "aria-label": "Remove", onclick: () => { snapshot(); arr.splice(i, 1); changed({ rerenderPanel: true }); } }, "×"))));
+    box.append(h("button", { type: "button", class: "mini", style: "justify-self:start", onclick: () => { snapshot(); arr.push({ title: "", text: "" }); changed({ rerenderPanel: true }); } }, "+ Add an idea"));
+    return box;
+  }
+
+  /* ---------- Insights (GoatCounter) ---------- */
+  CONTENT.insights = (pb) => {
+    const code = (S.draft.settings.goatcounter || "").trim();
+    if (!code) { pb.append(h("p", { class: "p-note" }, "Visitor stats aren't switched on yet. Create a free GoatCounter account (see ANALYTICS.md), then enter its code under Settings → Visitor analytics and publish.")); return; }
+    const dash = `https://${code}.goatcounter.com`;
+    const keyIn = h("input", { type: "password", placeholder: "GoatCounter API key", value: localStorage.getItem(LS.gc) || "", autocomplete: "off" });
+    pb.append(h("p", { class: "p-note" }, "Numbers from the last 30 days. For more detail open the full dashboard."), h("a", { class: "btn2", style: "display:inline-flex;align-items:center;justify-self:start;text-decoration:none;color:inherit", href: dash, target: "_blank", rel: "noopener" }, "Open the GoatCounter dashboard ↗"));
+    if (!localStorage.getItem(LS.gc)) {
+      pb.append(fld("Show the numbers here", keyIn, "In GoatCounter: Settings → API → create a key with “Read statistics”. Stored only in this browser."));
+      pb.append(h("button", { type: "button", class: "btn2", style: "justify-self:start", onclick: () => { const v = keyIn.value.trim(); if (!v) return; localStorage.setItem(LS.gc, v); renderPanel(); } }, "Save key"));
+      return;
+    }
+    const out = h("div", { style: "display:grid;gap:14px" }, h("p", { class: "f-hint" }, "Loading…"));
+    pb.append(out, h("button", { type: "button", class: "mini", style: "justify-self:start", onclick: () => { localStorage.removeItem(LS.gc); renderPanel(); } }, "Remove key"));
+    loadInsights(code, out);
+  };
+  async function loadInsights(code, out) {
+    const key = localStorage.getItem(LS.gc), end = new Date(), start = new Date(Date.now() - 30 * 864e5);
+    const q = `start=${start.toISOString().slice(0, 10)}&end=${end.toISOString().slice(0, 10)}`;
+    const get = async (path) => { const r = await fetch(`https://${code}.goatcounter.com/api/v0${path}`, { headers: { Authorization: "Bearer " + key, "Content-Type": "application/json" } }); if (!r.ok) { const e = new Error("HTTP " + r.status); e.status = r.status; throw e; } return r.json(); };
+    try {
+      const [tot, hits] = await Promise.all([get(`/stats/total?${q}`), get(`/stats/hits?${q}&limit=100`)]);
+      const rows = (hits.hits || []).map((x) => ({ path: String(x.path || "").replace(/^\//, ""), count: x.count || 0, event: !!x.event }));
+      const pick = (pre) => rows.filter((r) => r.path.startsWith(pre)).sort((a, b) => b.count - a.count);
+      const list = (title, items, fmt) => fld(title, items.length ? h("ol", { style: "margin:0;padding-left:18px;display:grid;gap:4px;font-size:13px" }, items.slice(0, 8).map((r) => h("li", {}, h("b", {}, String(r.count)), " · ", fmt(r.path)))) : h("p", { class: "f-hint" }, "Nothing yet."));
+      const sec = {}; pick("time/").forEach((r) => { const [, name, t] = r.path.split("/"); if (t === "30s") sec[name] = r.count; });
+      out.innerHTML = "";
+      out.append(
+        h("div", { class: "row2" },
+          fld("Visits", h("strong", { style: "font-size:28px" }, String(tot.total != null ? tot.total : "–"))),
+          fld("Enquiries sent", h("strong", { style: "font-size:28px" }, String((rows.find((r) => r.path === "enquiry-sent") || {}).count || 0)))),
+        list("Sections people stayed 30s+ on", Object.entries(sec).map(([k, v]) => ({ path: k, count: v })).sort((a, b) => b.count - a.count), (p) => p),
+        list("Most-opened case studies", pick("case-open/"), (p) => p.replace("case-open/", "")),
+        list("Pitch pages opened", pick("pitch-open/"), (p) => p.replace("pitch-open/", "")),
+        list("Top clicks", pick("click/"), (p) => p.replace("click/", "").replace(/\//, " → ")),
+        list("“Find your IP” answers", pick("finder/done/"), (p) => p.replace("finder/done/", "").replace(/\//g, " · ")));
+    } catch (e) {
+      out.innerHTML = "";
+      out.append(h("p", { class: "p-note warn" }, e.status === 401 || e.status === 403 ? "GoatCounter didn't accept that key. Check it has “Read statistics”, or remove it and add a new one." : "Couldn't load the numbers here (GoatCounter may not allow this browser to read them directly). The dashboard link above always works."));
+    }
+  }
+
+  /* ---------- History & restore ---------- */
+  CONTENT.history = (pb) => {
+    pb.append(h("p", { class: "p-note" }, "Every publish is saved. Restoring loads an earlier version into the editor as a draft: check it in the preview, then press Publish to put it live. Nothing changes on the site until you do."));
+    const ul = h("ul", { class: "activity" }, h("li", {}, h("span"), h("span", { class: "f-hint" }, "Loading versions…")));
+    pb.append(ul);
+    const c = ghConf();
+    gh(`/repos/${c.owner}/${c.repo}/commits?sha=${c.branch}&path=projects.js&per_page=15`).then((list) => {
+      ul.innerHTML = "";
+      list.forEach((x, i) => ul.append(h("li", { style: "grid-template-columns:26px 1fr auto;align-items:center" },
+        x.author && x.author.avatar_url ? h("img", { src: x.author.avatar_url + "&s=52", alt: "" }) : h("span"),
+        h("span", {}, h("b", {}, (x.author && x.author.login) || (x.commit.author && x.commit.author.name) || "Someone"), " ", x.commit.message.split("\n")[0].replace(/^Site editor: /, "").slice(0, 80),
+          h("span", { class: "when" }, relTime(x.commit.author.date) + (i === 0 ? " · live now" : ""))),
+        i === 0 ? h("span", { class: "f-hint" }, "Current") : h("button", { type: "button", class: "mini", onclick: () => restoreVersion(x) }, "Restore"))));
+      if (!list.length) ul.append(h("li", {}, h("span"), h("span", { class: "f-hint" }, "No earlier versions yet.")));
+    }).catch(() => { ul.innerHTML = ""; ul.append(h("li", {}, h("span"), h("span", { class: "f-hint" }, "Couldn't load the history right now."))); });
+  };
+  async function restoreVersion(x) {
+    const ok = await ask({ title: "Restore this version?", body: [h("p", {}, `“${x.commit.message.split("\n")[0].replace(/^Site editor: /, "").slice(0, 120)}”, ${relTime(x.commit.author.date)}.`), h("p", {}, "It replaces your current draft. The live site doesn't change until you publish, and you can undo this.")], ok: "Restore as draft" });
+    if (!ok) return;
+    try {
+      const c = ghConf();
+      const f = await gh(`/repos/${c.owner}/${c.repo}/contents/projects.js?ref=${x.sha}`);
+      const data = parseData(b64utf8(f.content));
+      const keepPub = (S.draft.settings || {}).publishing;
+      snapshot(); S.draft = data; normalize(S.draft); if (keepPub) S.draft.settings.publishing = keepPub;
+      changed({ rerenderPanel: true, blocks: true });
+      toast("Earlier version loaded as a draft. Check the preview, then Publish.", false, { label: "Undo", fn: undo });
+    } catch (e) { toast("Couldn't load that version: " + e.message, true); }
+  }
+
+  /* ---------- AI translation (Claude, with the editor's own key) ---------- */
+  async function aiTranslate(fields, btn) {
+    const key = aiKey(); if (!key || !fields.length) return;
+    const label = btn ? btn.textContent : ""; if (btn) { btn.disabled = true; btn.textContent = "Translating…"; }
+    let Anthropic;
+    try {
+      ({ default: Anthropic } = await import("https://esm.sh/@anthropic-ai/sdk@1.20.0"));
+      const client = new Anthropic({ apiKey: key, dangerouslyAllowBrowser: true });
+      const items = fields.map((f) => ({ id: f.id, text: tget(f.key, "en") != null ? tget(f.key, "en") : f.defs.en }));
+      const res = await client.beta.messages.create({
+        model: "claude-opus-5-5",
+        max_tokens: 16000,
+        betas: ["server-side-fallback-2026-07-01"],
+        fallbacks: "default",
+        output_config: {
+          effort: "low",
+          format: { type: "json_schema", schema: { type: "object", additionalProperties: false, required: ["items"], properties: { items: { type: "array", items: { type: "object", additionalProperties: false, required: ["id", "th", "zh", "ko", "ja"], properties: { id: { type: "string" }, th: { type: "string" }, zh: { type: "string" }, ko: { type: "string" }, ja: { type: "string" } } } } } } }
+        },
+        system: "You translate website copy for Brand Infinity, a Singapore agency that partners brands with entertainment IP across film, licensing, gaming and streaming. Translate each English string into Thai (th), Simplified Chinese (zh), Korean (ko) and Japanese (ja) as a native copywriter would for a professional marketing website. Keep brand, film, game and product names in English; keep symbols such as × and → and all numbers. Match the length and register of the source: short labels stay short, headlines stay punchy, and keep a final full stop only if the source has one. Return every id you were given.",
+        messages: [{ role: "user", content: JSON.stringify({ items }) }]
+      });
+      if (res.stop_reason === "refusal") throw new Error("The translation request was declined.");
+      if (res.stop_reason === "max_tokens") throw new Error("Too much text at once. Translate fewer fields.");
+      const text = res.content.filter((b) => b.type === "text").map((b) => b.text).join("");
+      const out = (JSON.parse(text).items || []);
+      snapshot();
+      let n = 0;
+      for (const r of out) {
+        const f = fields.find((x) => x.id === r.id); if (!f) continue; n++;
+        for (const l of ["th", "zh", "ko", "ja"]) if (r[l]) tset(f.key, l, r[l], f.defs[l]);
+        if (S.lang !== "en" && r[S.lang]) livePatch(f, S.lang, r[S.lang]);
+      }
+      changed({ reload: false, rerenderPanel: true });
+      toast(`Translated ${n} field${n > 1 ? "s" : ""} into 4 languages. Have a native speaker check important lines.`, false, { label: "Undo", fn: undo });
+    } catch (e) {
+      const msg = Anthropic && e instanceof Anthropic.AuthenticationError ? "The translation key wasn't accepted. Check it under Settings."
+        : Anthropic && e instanceof Anthropic.PermissionDeniedError ? "That key isn't allowed to use this model."
+        : Anthropic && e instanceof Anthropic.RateLimitError ? "Too many requests (or the monthly limit is reached). Try again later."
+        : Anthropic && e instanceof Anthropic.APIConnectionError ? "Couldn't reach the translation service. Check your connection."
+        : e instanceof SyntaxError ? "The translation came back in an unexpected format. Try again."
+        : !Anthropic ? "Couldn't load the translation tool. Check your connection."
+        : "Translation failed: " + e.message;
+      toast(msg, true);
+    } finally { if (btn && btn.isConnected) { btn.disabled = false; btn.textContent = label; } }
+  }
+
 
   /* ---------- Dialogs + toasts ---------- */
   function ask({ title, body = [], ok = "OK", cancel = "Cancel", danger = false, okDisabled = false, build }) {
@@ -888,6 +1108,18 @@
       ixText = ixText.replace(/\?v=\d+/g, "?v=" + nv);
       const ixBlob = await gh(`${R}/git/blobs`, { method: "POST", body: JSON.stringify({ content: utf8b64(ixText), encoding: "base64" }) });
       tree.push({ path: "index.html", mode: "100644", type: "blob", sha: ixBlob.sha });
+      // shareable pages: /work/<project>/ and /for/<pitch>/ (removed ones are deleted)
+      const G = window.BI_PAGEGEN;
+      const newPages = G.pages(S.draft, String(nv)), oldPaths = new Set();
+      try { const ex = await gh(`${R}/git/trees/${head.tree.sha}?recursive=1`); (ex.tree || []).forEach((x) => { if (x.type === "blob" && /^(work|for)\/[^/]+\/index\.html$/.test(x.path)) oldPaths.add(x.path); }); } catch (e) { /* can't list: keep old pages rather than risk a bad delete */ }
+      let k = 0;
+      for (const pg of newPages) {
+        prog(`Building shareable pages (${++k} of ${newPages.length})…`, 72 + Math.round((k / newPages.length) * 12));
+        const b = await gh(`${R}/git/blobs`, { method: "POST", body: JSON.stringify({ content: utf8b64(pg.html), encoding: "base64" }) });
+        tree.push({ path: pg.path, mode: "100644", type: "blob", sha: b.sha });
+        oldPaths.delete(pg.path);
+      }
+      for (const gone of oldPaths) tree.push({ path: gone, mode: "100644", type: "blob", sha: null });
       prog("Creating the new version…", 85);
       const t = await gh(`${R}/git/trees`, { method: "POST", body: JSON.stringify({ base_tree: head.tree.sha, tree }) });
       const msg = "Site editor: " + (list.slice(0, 3).join("; ") + (list.length > 3 ? ` (+${list.length - 3} more)` : ""));

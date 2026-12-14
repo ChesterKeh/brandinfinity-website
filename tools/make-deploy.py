@@ -18,14 +18,24 @@ zpath = out + ".zip"
 if os.path.isdir(out):
     shutil.rmtree(out)
 os.makedirs(out)
-for f in ["index.html", "styles.css", "cinema.css", "main.js", "projects.js", "i18n.js", "analytics.js", "robots.txt"]:
+for f in ["index.html", "styles.css", "cinema.css", "main.js", "projects.js", "i18n.js", "analytics.js", "features.js",
+          "pagegen.js", "pitch.html", "pitch.js", "pitch.css", "robots.txt"]:
     shutil.copy2(os.path.join(root, f), out)
 shutil.copytree(os.path.join(root, "assets"), os.path.join(out, "assets"))
+# shareable pages: /work/<case>/ and /for/<pitch>/ (made by the editor or tools/build-pages.js)
+for d in ["work", "for"]:
+    if os.path.isdir(os.path.join(root, d)):
+        shutil.copytree(os.path.join(root, d), os.path.join(out, d))
 
-p = os.path.join(out, "index.html")
-s = open(p, encoding="utf-8").read()
-s = s.replace("https://chesterkeh.github.io/brandinfinity-website/", url)
-open(p, "w", encoding="utf-8").write(s)
+# point link previews and share links at the final address
+for d, _, files in os.walk(out):
+    for f in files:
+        if f.endswith(".html") or f == "projects.js":
+            p = os.path.join(d, f)
+            s = open(p, encoding="utf-8").read()
+            s2 = s.replace("https://chesterkeh.github.io/brandinfinity-website/", url)
+            if s2 != s:
+                open(p, "w", encoding="utf-8").write(s2)
 
 open(os.path.join(out, "_headers"), "w").write("""/*
   X-Content-Type-Options: nosniff

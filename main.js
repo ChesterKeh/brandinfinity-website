@@ -15,7 +15,7 @@
 
   /* ---------- Content from projects.js (SITE_DATA): what the /admin editor manages ---------- */
   const D = window.SITE_DATA || {};
-  const DEFAULT_ORDER = ["hero", "ip-strip", "work", "products", "about", "services", "partners", "quotes", "launch", "contact"];
+  const DEFAULT_ORDER = ["hero", "ip-strip", "work", "products", "about", "services", "partners", "quotes", "finder", "launch", "contact"];
   (() => {
     const main = $("main");
     // Section order + visibility (hero always first)
@@ -381,6 +381,15 @@
     ].map(([k, v]) => `${k}: ${v || "Not specified"}`).join("\n");
     const subject = `Partnership enquiry: ${d.get("company") || d.get("name")}`;
     if (d.get("website")) { form.reset(); return setNote("Thanks! The team will be in touch soon."); } // spam bot filled the hidden field
+    // Every enquiry is also logged to the team's Google Sheet when that's set up (see integrations/ENQUIRIES-SHEET.md)
+    if (SITE.sheetEndpoint && /^https:\/\/script\.google\.com\//.test(SITE.sheetEndpoint)) {
+      try {
+        fetch(SITE.sheetEndpoint, { method: "POST", mode: "no-cors", headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({ name: d.get("name"), email: d.get("email"), company: d.get("company"), budget: d.get("budget"), launch: d.get("timing"),
+            ip: d.get("ip"), interest: d.getAll("interest").join(", "), message: d.get("message"), source: d.get("source") || "website",
+            language: I18N.lang, page: location.href.split("#")[0] }) }).catch(() => {});
+      } catch (e) {}
+    }
     if (useEJ) {
       const btn = $("button[type=submit]", form); btn.disabled = true; setNote("Sending…");
       const LANG_NAMES = { en: "English", th: "Thai", zh: "Chinese", ko: "Korean", ja: "Japanese" };
@@ -390,7 +399,8 @@
         ip: d.get("ip").trim() || "Not specified", interest: d.getAll("interest").join(", ") || "Not specified",
         message: d.get("message").trim(),
         submitted_at: new Date().toLocaleString("en-SG", { timeZone: "Asia/Singapore", day: "numeric", month: "short", year: "numeric", hour: "numeric", minute: "2-digit" }),
-        page_lang: LANG_NAMES[I18N.lang] || "English"
+        page_lang: LANG_NAMES[I18N.lang] || "English",
+        source: d.get("source") === "finder" ? "Find-your-IP brief builder" : "Contact form"
       };
       const send = (template) => fetch("https://api.emailjs.com/api/v1.0/email/send", {
         method: "POST", headers: { "Content-Type": "application/json" },
