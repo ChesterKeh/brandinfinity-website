@@ -964,9 +964,13 @@
   }
   async function verifyKey(conf) {
     if (!conf.owner || !conf.repo) { const e = new Error("Missing project"); e.code = "project"; throw e; }
+    // 1. is this a real, active key? (an unknown key gets 401 here, even though the project itself is public)
+    let user = null;
+    try { user = await gh("/user", {}, conf); } catch (e) { if (e.status === 401) throw e; }
+    // 2. can it change the website's project?
     const repo = await gh(`/repos/${conf.owner}/${conf.repo}`, {}, conf);
-    if (!repo.permissions || !repo.permissions.push) { const e = new Error("read only"); e.code = "readonly"; throw e; }
-    let user = null; try { user = await gh("/user", {}, conf); } catch (e) {}
+    if (!repo.permissions) { const e = new Error("unknown key"); e.status = 401; throw e; }   // answered as an anonymous visitor
+    if (!repo.permissions.push) { const e = new Error("read only"); e.code = "readonly"; throw e; }
     return user;
   }
   const gateMsg = (e) => e.code === "project" ? "Fill in the project settings below (owner and repository)."
