@@ -27,7 +27,7 @@ The screen has three parts:
 | Make a personal page for a prospect | **Pitch pages → Create a pitch page**. Add their name and logo, a short intro, your ideas, and tick the case studies to show. **Copy link** and send it after you publish. The page is hidden from Google and can expire on a date you choose. |
 | Translate new English text | Add a translation key under **Settings → AI translation** (optional, kept on this computer only). Each text field then has a **✨ Translate** button, and each section has **✨ Translate them**. Get a native speaker to check important lines. |
 | Go back to an earlier version | **History & restore → Restore** on any earlier publish. It loads as a draft: check the preview, then Publish. |
-| See how the site is doing | **Insights**: visits, enquiries, the sections people read, the case studies they open and the “Find your IP” answers (needs GoatCounter, see `ANALYTICS.md`). |
+| See how the site is doing | **Dashboard** (under “Everywhere on the site”). It fills the middle of the screen with visitors per day, enquiries and the enquiry rate (each compared with the period before), where visitors come from, countries, phone vs computer, how far people scroll, which sections they read, the most-opened case studies and the top clicks. Pick 7, 30 or 90 days. Until GoatCounter is connected it shows clearly labelled **sample numbers**; the panel on the right walks you through connecting it (see `ANALYTICS.md`). |
 | Switch on an optional extra | **Add-ons** (under “Everywhere on the site”). Find your IP, the release planner, Copy link on case studies, Book a call and WhatsApp are all **off by default**, so the site looks as it always has. Tick one, check the preview, then Publish. |
 | Add a booking link or WhatsApp | Put the link or number in **Settings → Book a call & WhatsApp**, then switch the button on under **Add-ons**. |
 | Log enquiries in a Google Sheet | **Settings → Enquiries sheet**. Setup: `integrations/ENQUIRIES-SHEET.md`. |
@@ -82,4 +82,4 @@ can't even see the sign-in page. Cloudflare has a free tier for small teams (che
 The translation key (Anthropic) and the GoatCounter key are saved only in the browser you enter them in. They are never published to the website. Anyone using that browser profile can use them, so add them only on your own computer.
 
 - **AI translation** uses Claude through your own Anthropic API key (console.anthropic.com → API keys). Set a monthly spend limit there. Translating a typical section costs a few US cents. If a request is declined, it is automatically retried on another model.
-- **Insights** uses a GoatCounter API key with “Read statistics” only. If the numbers don't load, the dashboard link always works.
+- **Dashboard** uses a GoatCounter API key with “Read statistics” only, kept in that browser. If the numbers don't load, the full GoatCounter dashboard link in the panel always works.

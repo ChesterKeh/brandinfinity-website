@@ -265,3 +265,50 @@ textarea { resize: vertical; min-height: 64px; line-height: 1.5; }
 @media (max-width: 1180px) { .who span { display: none; } }
 
 input::placeholder, textarea::placeholder { color: #b8aea4; opacity: 1; }
+
+/* ---------- Dashboard (fills the middle when “Dashboard” is selected) ---------- */
+.stage.dash-on { display: block; padding: 0; background: var(--paper); }
+.dash { --c-bar: #d3121a; --c-grid: #ece5dc; --c-surface: #fff; max-width: 1180px; margin: 0 auto; padding: 22px 24px 48px; }
+.dash-head { display: flex; align-items: flex-end; gap: 14px; flex-wrap: wrap; margin-bottom: 16px; }
+.dash-head > div:first-child { flex: 1; min-width: 200px; }
+.dash-head h2 { margin: 0; font-size: 22px; font-weight: 600; letter-spacing: -.01em; }
+.dash-range { display: inline-flex; background: #fff; border: 1px solid var(--line-2); border-radius: 8px; padding: 3px; }
+.dash-range button { height: 30px; padding: 0 12px; border-radius: 6px; font-size: 13px; color: var(--ink-2); }
+.dash-range button.on { background: var(--ink); color: #fff; }
+.dash-refresh { height: 38px; padding: 0 14px; border-radius: 8px; border: 1px solid var(--line-2); background: #fff; font-size: 13px; }
+.dash-note { margin: 2px 0 0; font-size: 12.5px; color: var(--ink-2); }
+.dash-sample { margin: 0 0 14px; padding: 10px 14px; border-radius: 8px; background: #fff4e0; color: #6b4300; font-size: 13px; }
+.dash-empty { margin: 6px 0 0; font-size: 13px; color: var(--ink-3); }
+.dash-tiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-bottom: 12px; }
+.dash-tile, .dash-card { background: var(--c-surface); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; min-width: 0; }
+.dash-k { margin: 0; font-size: 12.5px; color: var(--ink-2); }
+.dash-v { margin: 4px 0 0; font-size: 30px; font-weight: 600; letter-spacing: -.02em; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.dash-sub { margin: 2px 0 0; font-size: 12px; color: var(--ink-3); }
+.dash-delta { margin: 8px 0 0; font-size: 12px; color: var(--ink-2); }
+.dash-delta span { font-size: 10px; }
+.dash-delta.up span { color: var(--ok); } .dash-delta.down span { color: var(--warn); } .dash-delta.flat { color: var(--ink-3); }
+.dash-card h3 { margin: 0; font-size: 14px; font-weight: 600; }
+.dash-wide { margin-bottom: 12px; }
+.dash-chart { margin-top: 10px; min-height: 220px; }
+.dash-chart svg { display: block; }
+.dash-col { fill: var(--c-bar); }
+.dash-grid { stroke: var(--c-grid); stroke-width: 1; }
+.dash-ax { font-size: 11px; fill: var(--ink-3); font-family: var(--sans); font-variant-numeric: tabular-nums; }
+.dash-ref { stroke: var(--ink-2); stroke-width: 1.5; stroke-dasharray: 6 4; }
+.dash-refl { fill: var(--ink-2); }
+.dash-hit { fill: transparent; } .dash-hit.on { fill: rgba(22, 20, 18, .05); }
+.dash-table { margin-top: 8px; font-size: 12.5px; color: var(--ink-2); }
+.dash-table summary { cursor: pointer; }
+.dash-table table { margin-top: 8px; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.dash-table td, .dash-table th { padding: 3px 18px 3px 0; text-align: left; border-bottom: 1px solid var(--c-grid); }
+.dash-grid3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.dash-bars { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 9px; }
+.dash-bars li { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 10px; row-gap: 4px; font-size: 12.5px; outline-offset: 3px; border-radius: 4px; }
+.dash-bl { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dash-bv { font-variant-numeric: tabular-nums; color: var(--ink); font-weight: 500; }
+.dash-bt { grid-column: 1 / -1; display: block; height: 8px; }
+.dash-bt i { display: block; height: 8px; background: var(--c-bar); border-radius: 0 4px 4px 0; }
+.dash-bars li:hover .dash-bt i, .dash-bars li:focus .dash-bt i { background: #a50e14; }
+.dash-tip { position: fixed; z-index: 200; pointer-events: none; background: var(--ink); color: #fff; font-size: 12px; line-height: 1.4; padding: 7px 10px; border-radius: 6px; max-width: 280px; box-shadow: 0 6px 18px rgba(0,0,0,.18); }
+@media (max-width: 1280px) { .dash-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); } .dash-grid3 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 760px) { .dash-grid3 { grid-template-columns: 1fr; } .dash { padding: 16px; } }

@@ -66,11 +66,11 @@
   ];
   const addonOn = (k) => !!((S.draft.settings || {}).addons || {})[k];
   const GLOBALS = {
+    insights: { name: "Dashboard", desc: "Visitors, enquiries, what works" },
     addons: { name: "Add-ons", desc: "Optional extras, off until switched on" },
     pitches: { name: "Pitch pages", desc: "Personal pages for prospects" },
     header: { name: "Header & menu", desc: "Logo bar, menu, buttons" },
     footer: { name: "Footer", desc: "Bottom of every page" },
-    insights: { name: "Insights", desc: "Visits, clicks, what people read" },
     history: { name: "History & restore", desc: "Go back to an earlier version" },
     settings: { name: "Settings", desc: "Form, booking, WhatsApp, analytics" }
   };
@@ -449,9 +449,12 @@
     if (opts.tab) S.tab = opts.tab;
     S.sel = { type, id };
     if (wasPitch !== (id === "pitches")) loadPreview();
+    const dash = id === "insights", wasDash = !$("#dash").hidden;
+    $("#frameWrap").hidden = dash; $("#dash").hidden = !dash; $("#stage").classList.toggle("dash-on", dash);
     renderBlocks(); renderPanel(opts.focusKey);
+    if (dash && !wasDash) drawDash();
     $("#app").classList.add("panel-open");
-    if (!opts.noScroll && id !== "settings") scrollPreviewTo(id);
+    if (!opts.noScroll && !dash && id !== "settings") scrollPreviewTo(id);
   }
 
   /* ---------- Right panel ---------- */
@@ -872,7 +875,7 @@
         h("span", {}, h("b", {}, name), h("small", { class: "f-hint", style: "display:block" }, desc),
           missing ? h("small", { class: "f-hint", style: "display:block;color:#b3261e" }, k === "booking" ? "No booking link yet: add it in Settings, or the button stays hidden." : "No WhatsApp number yet: add it in Settings, or the button stays hidden.") : null)));
     });
-    pb.append(h("p", { class: "p-note" }, "Pitch pages, Insights, History and ✨ Translate are editor tools and don't change the public site."));
+    pb.append(h("p", { class: "p-note" }, "Pitch pages, Dashboard, History and ✨ Translate are editor tools and don't change the public site."));
   };
   delete CONTENT.header; delete CONTENT.footer;
 
@@ -926,47 +929,44 @@
     return box;
   }
 
-  /* ---------- Insights (GoatCounter) ---------- */
+  /* ---------- Dashboard (GoatCounter) ---------- */
+  // The dashboard itself fills the middle of the screen (dashboard.js); this panel connects it
+  function drawDash() {
+    const code = (S.draft.settings.goatcounter || "").trim(), key = localStorage.getItem(LS.gc) || "";
+    window.BI_DASH.render($("#dash"), { code, key, days: S.dashDays || 30, sample: !(code && key), onRange: (d) => { S.dashDays = d; drawDash(); } });
+  }
   CONTENT.insights = (pb) => {
-    const code = (S.draft.settings.goatcounter || "").trim();
-    if (!code) { pb.append(h("p", { class: "p-note" }, "Visitor stats aren't switched on yet. Create a free GoatCounter account (see ANALYTICS.md), then enter its code under Settings → Visitor analytics and publish.")); return; }
-    const dash = `https://${code}.goatcounter.com`;
-    const keyIn = h("input", { type: "password", placeholder: "GoatCounter API key", value: localStorage.getItem(LS.gc) || "", autocomplete: "off" });
-    pb.append(h("p", { class: "p-note" }, "Numbers from the last 30 days. For more detail open the full dashboard."), h("a", { class: "btn2", style: "display:inline-flex;align-items:center;justify-self:start;text-decoration:none;color:inherit", href: dash, target: "_blank", rel: "noopener" }, "Open the GoatCounter dashboard ↗"));
-    if (!localStorage.getItem(LS.gc)) {
-      pb.append(fld("Show the numbers here", keyIn, "In GoatCounter: Settings → API → create a key with “Read statistics”. Stored only in this browser."));
-      pb.append(h("button", { type: "button", class: "btn2", style: "justify-self:start", onclick: () => { const v = keyIn.value.trim(); if (!v) return; localStorage.setItem(LS.gc, v); renderPanel(); } }, "Save key"));
+    const st = S.draft.settings, code = (st.goatcounter || "").trim(), key = localStorage.getItem(LS.gc) || "";
+    const linkBtn = (href, label) => h("a", { class: "btn2", style: "display:inline-flex;align-items:center;justify-self:start;text-decoration:none;color:inherit", href, target: "_blank", rel: "noopener" }, label);
+    if (!code || !key) {
+      pb.append(h("p", { class: "p-note" }, "The dashboard is showing sample numbers so you can see what you'll get. To see real visitors, connect GoatCounter (free for a site this size). It's cookie-free, so no cookie banner is needed."));
+      pb.append(h("div", { class: "group-title" }, "Connect in 3 steps"));
+      const done = (ok, t) => h("li", { style: ok ? "color:var(--ok)" : "" }, ok ? "✓ " : "", t);
+      pb.append(h("ol", { style: "margin:0;padding-left:20px;display:grid;gap:6px;font-size:13px" },
+        done(!!code, "Create a free account at goatcounter.com. Pick a code, e.g. brandinfinity."),
+        done(!!code && S.base.settings && (S.base.settings.goatcounter || "") === code, "Enter that code under Settings → Visitor analytics, then Publish. Visits start counting from then."),
+        done(!!key, "In GoatCounter: Settings → API → New token, tick “Read statistics”. Paste it below.")));
+      if (code) {
+        const keyIn = h("input", { type: "password", placeholder: "GoatCounter API key", autocomplete: "off" });
+        pb.append(fld("GoatCounter API key", keyIn, "Stored only in this browser, never published. Each person using the editor adds their own."));
+        pb.append(h("button", { type: "button", class: "btn2", style: "justify-self:start", onclick: () => { const v = keyIn.value.trim(); if (!v) return; localStorage.setItem(LS.gc, v); renderPanel(); drawDash(); } }, "Connect"));
+      } else pb.append(h("button", { type: "button", class: "btn2", style: "justify-self:start", onclick: () => select("global", "settings") }, "Open Settings"));
       return;
     }
-    const out = h("div", { style: "display:grid;gap:14px" }, h("p", { class: "f-hint" }, "Loading…"));
-    pb.append(out, h("button", { type: "button", class: "mini", style: "justify-self:start", onclick: () => { localStorage.removeItem(LS.gc); renderPanel(); } }, "Remove key"));
-    loadInsights(code, out);
+    pb.append(h("p", { class: "p-note" }, "Live numbers from GoatCounter. Pick 7, 30 or 90 days at the top of the dashboard. Each tile compares with the same number of days before."));
+    pb.append(h("div", { class: "group-title" }, "Go deeper"));
+    pb.append(h("div", { style: "display:grid;gap:8px" },
+      linkBtn(`https://${code}.goatcounter.com`, "Full GoatCounter dashboard ↗"),
+      st.clarity ? linkBtn(`https://clarity.microsoft.com/projects/view/${encodeURIComponent(st.clarity)}/dashboard`, "Heatmaps & recordings (Clarity) ↗") : null,
+      st.sheetUrl ? linkBtn(st.sheetUrl, "Enquiries sheet ↗") : null));
+    pb.append(h("div", { class: "group-title" }, "What the numbers mean"));
+    pb.append(h("ul", { style: "margin:0;padding-left:18px;display:grid;gap:6px;font-size:12.5px;color:var(--ink-2)" },
+      h("li", {}, h("b", {}, "Visitors: "), "people who opened the site, counted once a day each. The team's own visits count too."),
+      h("li", {}, h("b", {}, "Enquiry rate: "), "enquiries ÷ visitors. If it rises, the site is turning more visitors into leads."),
+      h("li", {}, h("b", {}, "Sections people read: "), "visitors who spent 30s+ there. Low numbers on a section near the top mean people skip it."),
+      h("li", {}, h("b", {}, "Where visitors come from: "), "the site that sent them. Many apps (WhatsApp, email) don't share this, so they show as Direct.")));
+    pb.append(h("button", { type: "button", class: "mini", style: "justify-self:start;margin-top:8px", onclick: () => { localStorage.removeItem(LS.gc); renderPanel(); drawDash(); } }, "Disconnect this browser"));
   };
-  async function loadInsights(code, out) {
-    const key = localStorage.getItem(LS.gc), end = new Date(), start = new Date(Date.now() - 30 * 864e5);
-    const q = `start=${start.toISOString().slice(0, 10)}&end=${end.toISOString().slice(0, 10)}`;
-    const get = async (path) => { const r = await fetch(`https://${code}.goatcounter.com/api/v0${path}`, { headers: { Authorization: "Bearer " + key, "Content-Type": "application/json" } }); if (!r.ok) { const e = new Error("HTTP " + r.status); e.status = r.status; throw e; } return r.json(); };
-    try {
-      const [tot, hits] = await Promise.all([get(`/stats/total?${q}`), get(`/stats/hits?${q}&limit=100`)]);
-      const rows = (hits.hits || []).map((x) => ({ path: String(x.path || "").replace(/^\//, ""), count: x.count || 0, event: !!x.event }));
-      const pick = (pre) => rows.filter((r) => r.path.startsWith(pre)).sort((a, b) => b.count - a.count);
-      const list = (title, items, fmt) => fld(title, items.length ? h("ol", { style: "margin:0;padding-left:18px;display:grid;gap:4px;font-size:13px" }, items.slice(0, 8).map((r) => h("li", {}, h("b", {}, String(r.count)), " · ", fmt(r.path)))) : h("p", { class: "f-hint" }, "Nothing yet."));
-      const sec = {}; pick("time/").forEach((r) => { const [, name, t] = r.path.split("/"); if (t === "30s") sec[name] = r.count; });
-      out.innerHTML = "";
-      out.append(
-        h("div", { class: "row2" },
-          fld("Visits", h("strong", { style: "font-size:28px" }, String(tot.total != null ? tot.total : "–"))),
-          fld("Enquiries sent", h("strong", { style: "font-size:28px" }, String((rows.find((r) => r.path === "enquiry-sent") || {}).count || 0)))),
-        list("Sections people stayed 30s+ on", Object.entries(sec).map(([k, v]) => ({ path: k, count: v })).sort((a, b) => b.count - a.count), (p) => p),
-        list("Most-opened case studies", pick("case-open/"), (p) => p.replace("case-open/", "")),
-        list("Pitch pages opened", pick("pitch-open/"), (p) => p.replace("pitch-open/", "")),
-        list("Top clicks", pick("click/"), (p) => p.replace("click/", "").replace(/\//, " → ")),
-        list("“Find your IP” answers", pick("finder/done/"), (p) => p.replace("finder/done/", "").replace(/\//g, " · ")));
-    } catch (e) {
-      out.innerHTML = "";
-      out.append(h("p", { class: "p-note warn" }, e.status === 401 || e.status === 403 ? "GoatCounter didn't accept that key. Check it has “Read statistics”, or remove it and add a new one." : "Couldn't load the numbers here (GoatCounter may not allow this browser to read them directly). The dashboard link above always works."));
-    }
-  }
 
   /* ---------- History & restore ---------- */
   CONTENT.history = (pb) => {

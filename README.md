@@ -104,7 +104,7 @@ Add `?look=cinema` to the address (e.g. `https://chesterkeh.github.io/brandinfin
 
 `admin/` is a no-code editor: drag sections to reorder or hide them, click any text in the live preview to edit it (all 5 languages), and manage projects, products, partner logos, hero clips, quotes, contact details and settings with uploads. Publishing commits to this repository. All editable content lives in the JSON block in `projects.js` (`window.SITE_DATA`). See `ADMIN.md`.
 
-The editor also has pitch pages, Insights (GoatCounter numbers), History & restore, and optional one-click translation with Claude.
+The editor also has pitch pages, a visitor Dashboard (`admin/dashboard.js`, reads GoatCounter), History & restore, and optional one-click translation with Claude.
 
 ## Sales features
 
