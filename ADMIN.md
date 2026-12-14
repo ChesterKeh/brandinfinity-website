@@ -60,7 +60,7 @@ Keys only work on this one project and can only change its files: they can't tou
 
 ### Even stronger (once the site is on Cloudflare)
 Cloudflare Access can put a company-email login (one-time code by email) in front of `/admin`, so people outside the team
-can't even see the sign-in page. Free for small teams; takes about 10 minutes to switch on after moving to Cloudflare.
+can't even see the sign-in page. Cloudflare has a free tier for small teams (check its current limits); it takes about 10 minutes to switch on after moving to Cloudflare.
 
 ## Good to know
 - Two people editing at the same time: whoever publishes second is warned before overwriting the other's changes.
