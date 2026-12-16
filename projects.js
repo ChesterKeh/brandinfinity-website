@@ -24,15 +24,11 @@ window.SITE_DATA = /*DATA-START*/{
       "visible": true
     },
     {
-      "id": "products",
+      "id": "services",
       "visible": true
     },
     {
       "id": "about",
-      "visible": true
-    },
-    {
-      "id": "services",
       "visible": true
     },
     {
@@ -41,6 +37,10 @@ window.SITE_DATA = /*DATA-START*/{
     },
     {
       "id": "quotes",
+      "visible": true
+    },
+    {
+      "id": "products",
       "visible": true
     },
     {
