@@ -71,6 +71,8 @@ Cloudflare Access can put a company-email login (one-time code by email) in fron
 can't even see the sign-in page. Cloudflare has a free tier for small teams (check its current limits); it takes about 10 minutes to switch on after moving to Cloudflare.
 
 ## Good to know
+- The **privacy policy** (`privacy.html`) and the **cookie banner** are not edited here. The banner only appears once a Microsoft Clarity ID is set under Settings → Visitor analytics, and Clarity only runs for visitors who accept.
+- The **menu at the top** follows the order of the sections on the page, so reordering sections here reorders the menu too.
 - Two people editing at the same time: whoever publishes second is warned before overwriting the other's changes.
 - The Wix version shows the same site, so publishing here updates it too.
 - The Netlify upload package (`tools/make-deploy.py`) is separate: rebuild and re-upload it if you use that host.

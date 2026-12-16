@@ -29,12 +29,38 @@
   })();
 
   /* ---------- Providers ---------- */
+  // Microsoft Clarity sets cookies, so it only loads after the visitor says yes (PDPA). GoatCounter needs no consent: no cookies, nothing personal.
   if (SITE.clarity && /^[a-z0-9]+$/i.test(SITE.clarity)) {
-    (function (c, l, a, r, i, t, y) {
-      c[a] = c[a] || function () { (c[a].q = c[a].q || []).push(arguments); };
-      t = l.createElement(r); t.async = 1; t.src = "https://www.clarity.ms/tag/" + i;
-      y = l.getElementsByTagName(r)[0]; y.parentNode.insertBefore(t, y);
-    })(window, document, "clarity", "script", SITE.clarity);
+    const KEY = "bi-consent";
+    const get = () => { try { return localStorage.getItem(KEY); } catch (e) { return null; } };
+    const set = (v) => { try { localStorage.setItem(KEY, v); } catch (e) {} };
+    const T = (en) => (window.I18N && I18N.t ? I18N.t(en, en) : en);
+    const loadClarity = () => {
+      if (window.clarity) return;
+      (function (c, l, a, r, i, t, y) {
+        c[a] = c[a] || function () { (c[a].q = c[a].q || []).push(arguments); };
+        t = l.createElement(r); t.async = 1; t.src = "https://www.clarity.ms/tag/" + i;
+        y = l.getElementsByTagName(r)[0]; y.parentNode.insertBefore(t, y);
+      })(window, document, "clarity", "script", SITE.clarity);
+    };
+    const banner = () => {
+      if (document.getElementById("consent")) return;
+      const el = document.createElement("div");
+      el.id = "consent"; el.className = "consent"; el.setAttribute("role", "region"); el.setAttribute("aria-label", T("Cookie settings"));
+      el.innerHTML = `<p><span data-i18n="consent.text">${T("We'd like to use cookies for heatmaps that show how the site is used, so we can improve it. Is that OK?")}</span> <a href="privacy.html" data-i18n="f.privacy">${T("Privacy policy")}</a></p>
+        <div><button type="button" class="btn btn-primary" data-v="yes" data-i18n="Accept">${T("Accept")}</button><button type="button" class="btn" data-v="no" data-i18n="No thanks">${T("No thanks")}</button></div>`;
+      if (window.I18N && I18N.lang && I18N.lang !== "en") el.querySelector("[data-i18n='consent.text']").textContent = I18N.t("consent.text", el.querySelector("[data-i18n='consent.text']").textContent);
+      el.addEventListener("click", (e) => {
+        const b = e.target.closest("button[data-v]"); if (!b) return;
+        const was = get(); set(b.dataset.v); el.remove();
+        if (b.dataset.v === "yes") loadClarity();
+        else if (was === "yes") location.reload();   // stop a Clarity session that was already running
+      });
+      document.body.appendChild(el);
+    };
+    if (get() === "yes") loadClarity(); else if (get() !== "no") banner();
+    const legal = document.querySelector(".ftr-legal");
+    if (legal) { const a = document.createElement("button"); a.type = "button"; a.className = "ftr-cookie"; a.setAttribute("data-i18n", "Cookie settings"); a.textContent = T("Cookie settings"); a.addEventListener("click", banner); legal.append(" · ", a); }
   }
   const queue = [];
   const flush = () => {

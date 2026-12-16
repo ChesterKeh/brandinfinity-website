@@ -22,4 +22,4 @@ for (const p of pages) {
   fs.mkdirSync(path.dirname(full), { recursive: true });
   fs.writeFileSync(full, p.html);
 }
-console.log(`built ${pages.length} pages (${data.projects.length} case studies, ${(data.pitches || []).length} pitch pages)`);
+console.log(`built ${pages.length} files (${data.projects.length} case studies, ${(data.pitches || []).length} pitch pages)`);

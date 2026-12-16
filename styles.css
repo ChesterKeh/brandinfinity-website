@@ -291,13 +291,16 @@ body.lock { overflow: hidden; }
   .index-head, .row { grid-template-columns: 44px 1fr 1fr; }
   .index-head span:nth-child(n+4), .row > :nth-child(n+4) { display: none; }
 }
-@media (max-width: 760px) {
+/* Header folds into the Menu button below 1024px, so the logo and button never wrap onto two lines */
+@media (max-width: 1023px) {
   .hdr { gap: 16px; }
   .hdr-cta { display: none; }
   .hdr-menu { display: block; }
   .hdr-nav { position: fixed; top: 64px; left: 0; right: 0; flex-direction: column; gap: 0; padding: 8px var(--gut) 24px; background: var(--paper); color: var(--ink); border-bottom: 1px solid var(--ink); transform: translateY(-110%); visibility: hidden; transition: transform .35s, visibility 0s .35s; z-index: -1; }
   .hdr-nav.open { transform: none; visibility: visible; transition: transform .35s; }
   .hdr-nav a { font-size: 30px; font-weight: 800; text-transform: uppercase; font-variation-settings: "wdth" 72; padding: 10px 0; border-bottom: 1px solid var(--rule); opacity: 1; }
+}
+@media (max-width: 760px) {
   .hero-inner { padding-bottom: 32px; }
   .hero-foot { flex-direction: column; align-items: flex-start; }
   .sec-head { grid-template-columns: 1fr auto; }
@@ -612,7 +615,7 @@ input, textarea, .case-meta .sum { font-family: var(--sans); }
 .tile-cta strong, .row .b, .case-title, .case-cta strong, .ftr-word, .credits dd, .big-mail, .facts dd {
   font-family: var(--display);
 }
-@media (max-width: 760px) { .hdr-nav a { font-family: var(--display); } }
+@media (max-width: 1023px) { .hdr-nav a { font-family: var(--display); } }
 
 /* Kickers styled like the logo tagline: bold red capitals */
 .sec-kicker { color: var(--red); font-weight: 700; letter-spacing: .16em; }
@@ -932,8 +935,8 @@ html[data-lang="th"] .svc-row .t, html[data-lang="zh"] .svc-row .t { line-height
   .slate-list li { padding: 14px 12px 16px; }
   .steps { grid-template-columns: 1fr; }
 }
-@media (max-width: 760px) { .hdr .lang { margin-left: auto; } }
-@media (max-width: 760px) { .hdr .hdr-li { display: none; } .logo span { white-space: nowrap; } }
+@media (max-width: 1023px) { .hdr .lang { margin-left: auto; } }
+@media (max-width: 1023px) { .hdr .hdr-li { display: none; } }
 html[data-lang="th"] .mono, html[data-lang="zh"] .mono { letter-spacing: .03em; }
 html[data-lang="th"] .mono { font-size: 13px; }
 
@@ -1263,3 +1266,27 @@ html[data-order="custom"] main > section.cta-band + section.sec { margin-top: 0 
 @media (max-width: 760px) { .wa-float { right: 16px; bottom: 80px; } }
 body.lock .wa-float { opacity: 0; pointer-events: none; }
 .case-bar #caseShare { color: var(--red); font-weight: 700; }
+
+/* ---------- Header: one line, links follow the page, and the current section is marked ---------- */
+.logo span, .hdr-cta { white-space: nowrap; }
+.hdr-nav a { position: relative; }
+.hdr-nav a[aria-current="true"] { opacity: 1; }
+@media (min-width: 1024px) {
+  .hdr-nav a::after { content: ""; position: absolute; left: 0; right: 0; bottom: -6px; height: 2px; background: currentColor; transform: scaleX(0); transform-origin: left; transition: transform .3s; }
+  .hdr-nav a[aria-current="true"]::after { transform: scaleX(1); }
+  .hdr-nav a:hover { text-decoration: none; }
+  .hdr-nav a:hover::after { transform: scaleX(1); }
+}
+@media (max-width: 1023px) { .hdr-nav a[aria-current="true"] { color: var(--red); } }
+@media (prefers-reduced-motion: reduce) { .hdr-nav a::after { transition: none; } }
+
+/* ---------- Privacy notice, footer legal links, cookie banner ---------- */
+.form-pv { margin: 10px 0 0; font-size: 13px; opacity: .75; }
+.form-pv a { color: inherit; text-underline-offset: 3px; }
+.ftr-legal a, .ftr-cookie { color: inherit; font: inherit; letter-spacing: inherit; text-transform: inherit; background: none; border: 0; padding: 0; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+.consent { position: fixed; left: 16px; bottom: 16px; z-index: 60; max-width: 420px; background: var(--paper, #fdf6f0); color: var(--ink, #141414); border: 1px solid var(--rule, #e2dcd3); box-shadow: 0 12px 40px rgba(0,0,0,.18); padding: 16px 18px; border-radius: 10px; }
+.consent p { margin: 0 0 12px; font-size: 14px; line-height: 1.5; }
+.consent p a { color: inherit; }
+.consent div { display: flex; gap: 8px; flex-wrap: wrap; }
+.consent .btn { padding: 10px 16px; font-size: 14px; }
+@media (max-width: 520px) { .consent { left: 12px; right: 12px; bottom: 12px; max-width: none; } }

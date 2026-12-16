@@ -95,6 +95,18 @@
     menuBtn.setAttribute("aria-expanded", open); menuBtn.textContent = open ? "Close" : "Menu"; onScroll();
   });
   $$("a", nav).forEach((a) => a.addEventListener("click", () => { nav.classList.remove("open"); menuBtn.setAttribute("aria-expanded", false); menuBtn.textContent = "Menu"; onScroll(); }));
+  // Menu links always follow the order of the sections on the page (the editor can reorder them)
+  $$("main > section").forEach((sec) => { const a = nav.querySelector(`a[href="#${sec.id}"]`); if (a) nav.appendChild(a); });
+  // Mark the section you're reading. Sections without a menu link (e.g. the launch band) keep the last one marked.
+  const spy = () => {
+    const line = innerHeight * 0.35; let cur = null;
+    $$("a", nav).forEach((a) => { const sec = document.getElementById(a.getAttribute("href").slice(1)); if (sec && !sec.hidden && sec.getBoundingClientRect().top <= line) cur = a; });
+    if (scrollY < hero.offsetHeight - 80) cur = null;
+    $$("a", nav).forEach((a) => { if (a === cur) a.setAttribute("aria-current", "true"); else a.removeAttribute("aria-current"); });
+  };
+  let spyQueued = false;
+  addEventListener("scroll", () => { if (!spyQueued) { spyQueued = true; requestAnimationFrame(() => { spyQueued = false; spy(); }); } }, { passive: true });
+  addEventListener("resize", spy); spy();
 
   /* ---------- Hero montage: cycles Film → Licensing → Gaming → Streaming ---------- */
   const NOW = Object.fromEntries((D.hero || []).map((m) => [m.key, m.caption || ""]));
@@ -120,7 +132,7 @@
   const list = H.length ? H : P.map((p, i) => [p, i]);
   const track = $("#carTrack");
   track.innerHTML = list.map(([p, i], k) => `
-    <a class="slide" href="#project/${slug(p)}" data-k="${k}" aria-label="${esc(p.brand)} × ${esc(p.ip)}">
+    <a class="slide" href="#project/${slug(p)}" data-k="${k}">
       ${p.video && p.carouselVideo !== false
         ? `<span class="frame"><video src="${esc(p.video)}" poster="${esc(p.images.find((s) => s.startsWith("assets/video/")) || p.images[0])}" muted loop playsinline preload="none"></video></span>`
         : p.carouselVideo === false

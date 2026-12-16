@@ -93,6 +93,22 @@ ${head({ title, desc, image: abs(data, img), url: abs(data, `for/${id}/`), noind
     const out = [];
     for (const p of data.projects || []) out.push({ path: `work/${slug(p)}/index.html`, html: casePage(p, data, version) });
     for (const pt of data.pitches || []) { const id = pitchId(pt.id || pt.brand); if (id) out.push({ path: `for/${id}/index.html`, html: pitchPage(pt, data, version) }); }
+    // Search engines: a sitemap of the real pages and a robots.txt that points to it, both at the site's current address
+    const base = siteUrl(data);
+    if (base) {
+      const today = new Date().toISOString().slice(0, 10);
+      out.push({ path: "sitemap.xml", html: `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url><loc>${esc(base)}</loc><lastmod>${today}</lastmod><changefreq>monthly</changefreq><priority>1.0</priority></url>
+  <url><loc>${esc(base)}privacy.html</loc><changefreq>yearly</changefreq><priority>0.2</priority></url>
+</urlset>
+` });
+      out.push({ path: "robots.txt", html: `User-agent: *
+Disallow: /admin/
+
+Sitemap: ${base}sitemap.xml
+` });
+    }
     return out;
   }
 

@@ -19,13 +19,30 @@
   <meta name="twitter:description" content="We connect brands with the world's leading storytellers across film, licensing, gaming and streaming.">
   <meta name="twitter:image" content="https://chesterkeh.github.io/brandinfinity-website/assets/og.jpg">
   <link rel="canonical" href="https://chesterkeh.github.io/brandinfinity-website/">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "Organization",
+    "name": "Brand Infinity",
+    "legalName": "Brand Infinity Pte Ltd",
+    "url": "https://chesterkeh.github.io/brandinfinity-website/",
+    "logo": "https://chesterkeh.github.io/brandinfinity-website/assets/logo.png",
+    "description": "Brand partnership agency connecting brands with entertainment IP across film, licensing, gaming and streaming.",
+    "email": "connect@brandinfinity.sg",
+    "address": { "@type": "PostalAddress", "streetAddress": "68 Circular Road #02-01", "postalCode": "049422", "addressLocality": "Singapore", "addressCountry": "SG" },
+    "areaServed": "Asia Pacific",
+    "sameAs": ["https://www.linkedin.com/company/brand-infinity/"]
+  }
+  </script>
   <meta name="theme-color" content="#fdf6f0">
   <link rel="icon" href="assets/mark.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,300..900&family=Lexend:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=28">
-  <link rel="stylesheet" href="cinema.css?v=28">
+  <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,300..900&family=Lexend:wght@300;400;500;600;700&display=swap">
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,300..900&family=Lexend:wght@300;400;500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+  <noscript><link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,300..900&family=Lexend:wght@300;400;500;600;700&display=swap" rel="stylesheet"></noscript>
+  <link rel="stylesheet" href="styles.css?v=29">
+  <link rel="stylesheet" href="cinema.css?v=29">
   <script>try{var lk=new URLSearchParams(location.search).get("look");if(lk==="cinema")document.documentElement.dataset.look="cinema"}catch(e){}</script>
 </head>
 <body>
@@ -348,6 +365,7 @@
           <div class="form-foot">
             <button type="submit" class="btn btn-primary" data-i18n="form.send">Send enquiry →</button>
             <p class="mono muted" id="formNote" aria-live="polite"></p>
+            <p class="form-pv"><span data-i18n="form.pv">We only use your details to reply to you.</span> <a href="privacy.html" data-i18n="f.privacy">Privacy policy</a></p>
           </div>
         </form>
       </div>
@@ -383,6 +401,7 @@
     <p class="mono ftr-prod ftr-prod-end">Production</p>
     <div class="ftr-row mono">
       <span>© <span id="year">2025</span> Brand Infinity Pte Ltd. All rights reserved.</span>
+      <span class="ftr-legal"><a href="privacy.html" data-i18n="f.privacy">Privacy policy</a></span>
       <a href="#top" data-i18n="f.top">Back to top ↑</a>
     </div>
   </div>
@@ -412,10 +431,10 @@
   <div class="reel-dots" id="reelDots"></div>
 </div>
 
-<script src="projects.js?v=28"></script>
-<script src="i18n.js?v=28"></script>
-<script src="main.js?v=28"></script>
-<script src="features.js?v=28"></script>
-<script src="analytics.js?v=28"></script>
+<script src="projects.js?v=29"></script>
+<script src="i18n.js?v=29"></script>
+<script src="main.js?v=29"></script>
+<script src="features.js?v=29"></script>
+<script src="analytics.js?v=29"></script>
 </body>
 </html>

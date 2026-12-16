@@ -115,3 +115,10 @@ The editor also has pitch pages, a visitor Dashboard (`admin/dashboard.js`, read
 - **Pitch pages**: `for/<id>/` personal pages for prospects (`pitch.js`, `pitch.css`; data in `SITE_DATA.pitches`). They are hidden from search engines. Preview a pitch with `pitch.html?p=<id>&preview=draft`.
 - **Book a call / WhatsApp**: set `settings.booking` (Calendly, Google Calendar booking page…) and `settings.whatsapp` (number with country code).
 - **Enquiries → Google Sheet**: `integrations/` (Apps Script plus guide).
+
+## Launch basics
+- **Privacy policy** (`privacy.html`): a PDPA-style draft linked from the footer and under the contact form. It is a draft: the company should review it, name its Data Protection Officer and remove any service it doesn't use. Edit the file directly (it isn't in the editor).
+- **Cookie consent**: Microsoft Clarity (heatmaps) only loads after a visitor presses **Accept** in the banner. The banner and the footer's "Cookie settings" link only appear when a Clarity ID is set. GoatCounter needs no banner (no cookies, nothing personal).
+- **Search engines**: `sitemap.xml` and `robots.txt` are rebuilt on every publish from Settings → Website address. `index.html` has Organization structured data (name, logo, address, email, LinkedIn). After moving to the real domain, add the site in Google Search Console and submit `sitemap.xml`.
+- **Header**: one line at every width (links fold into **Menu** below 1024px), menu links follow the section order set in the editor, and the section you're reading is underlined.
+- **Images**: partner logos are stored at 2× their largest display size, case-study pictures at most 1400px on the long side. New uploads through the editor are converted to WebP automatically.
